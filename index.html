@@ -578,6 +578,30 @@
             color: var(--danger)
         }
 
+        .paths .cost.other {
+            color: var(--muted)
+        }
+
+        /* "Todos los caminos": el camino más corto, resaltado */
+        .paths li.shortest {
+            border-color: var(--ok);
+            background: #ebfbee;
+            box-shadow: inset 3px 0 0 var(--ok);
+        }
+
+        .paths li.shortest .to {
+            color: var(--ok)
+        }
+
+        .paths li.active {
+            border-color: var(--accent);
+            box-shadow: inset 3px 0 0 var(--accent);
+        }
+
+        .paths li.shortest.active {
+            box-shadow: inset 3px 0 0 var(--accent);
+        }
+
         .player {
             display: flex;
             align-items: center;
@@ -703,6 +727,76 @@
             font-size: 11.5px;
             margin: -8px 0 12px
         }
+
+        /* ---- notificación (toast) ---- */
+        .toast-wrap {
+            position: fixed;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 80;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .toast {
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 240px;
+            max-width: 90vw;
+            padding: 12px 16px;
+            border-radius: 11px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #fff;
+            box-shadow: 0 12px 30px -8px rgba(16, 22, 38, .42);
+            cursor: pointer;
+            animation: toastIn .25s cubic-bezier(.2, .8, .2, 1);
+        }
+
+        .toast.error {
+            background: var(--danger)
+        }
+
+        .toast.success {
+            background: var(--ok)
+        }
+
+        .toast .ico {
+            font-size: 16px;
+            line-height: 1
+        }
+
+        .toast.hide {
+            animation: toastOut .25s ease forwards
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateY(-12px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        @keyframes toastOut {
+            from {
+                opacity: 1
+            }
+
+            to {
+                opacity: 0;
+                transform: translateY(-10px)
+            }
+        }
     </style>
 </head>
 
@@ -742,6 +836,9 @@
             </div>
             <div class="group">
                 <button class="btn primary" id="run">▶ Ejecutar Dijkstra</button>
+                <button class="btn" id="run-paths"
+                    title="Listar TODOS los caminos del Origen al Destino (el más corto, resaltado en verde)">🔀 Todos los
+                    caminos</button>
                 <button class="btn" id="run-all"
                     title="Ruta de menor costo que pasa por TODOS los nodos, del Origen al Destino">🧭 Pasar por
                     todos</button>
@@ -857,6 +954,9 @@
             Tocá un nodo para fijar su camino</footer>
     </div>
 
+    <!-- notificaciones -->
+    <div class="toast-wrap" id="toast-wrap" aria-live="assertive"></div>
+
     <!-- modal de peso -->
     <div class="overlay" id="overlay">
         <div class="modal">
@@ -916,6 +1016,27 @@
                 const cx = (evt.touches ? evt.touches[0].clientX : evt.clientX) - r.left;
                 const cy = (evt.touches ? evt.touches[0].clientY : evt.clientY) - r.top;
                 return { x: cx, y: cy };
+            }
+
+            // ---------- notificación (toast) ----------
+            let toastTimer = null;
+            function showToast(message, type = "error") {
+                const wrap = document.getElementById("toast-wrap");
+                wrap.innerHTML = "";
+                const el = document.createElement("div");
+                el.className = "toast " + type;
+                el.setAttribute("role", "alert");
+                const ico = type === "success" ? "✔" : "⚠";
+                el.innerHTML = `<span class="ico">${ico}</span><span></span>`;
+                el.lastChild.textContent = message;
+                const dismiss = () => {
+                    el.classList.add("hide");
+                    el.addEventListener("animationend", () => el.remove(), { once: true });
+                };
+                el.addEventListener("click", dismiss);
+                wrap.appendChild(el);
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(dismiss, 4500);
             }
 
             // ---------- modos ----------
@@ -1064,7 +1185,11 @@
                 });
 
                 // si hay un recorrido activo, aplicar resaltado del paso actual
-                if (steps) { if (steps.mode === "route") applyRouteVisual(stepIdx); else applyStepVisual(steps[stepIdx]); }
+                if (steps) {
+                    if (steps.mode === "route") applyRouteVisual(stepIdx);
+                    else if (steps.mode === "allpaths") applyAllPathsVisual(steps.activePath);
+                    else applyStepVisual(steps[stepIdx]);
+                }
                 renderMatrix();
                 scheduleSave();
             }
@@ -1139,18 +1264,42 @@
                 if (nodes.length < 1) { hint.textContent = "Agregá al menos un nodo primero."; return; }
                 pinnedNode = null;
                 const res = runDijkstra();
+
+                // ¿Hay un Destino elegido (distinto del Origen)? Comprobar si es alcanzable.
+                const hasDest = (destId != null && destId !== sourceId);
+                const di = hasDest ? res.order.indexOf(destId) : -1;
+
+                // Si NO hay camino al Destino: mostrar solo el aviso, nada más.
+                if (hasDest && di >= 0 && res.dist[di] === Infinity) {
+                    const msg = `No hay camino del Nodo ${label(sourceId)} al Nodo ${label(destId)}.`;
+                    clearRun();
+                    const te = document.getElementById("trace-empty");
+                    te.style.display = "block"; te.textContent = msg;
+                    document.getElementById("trace-content").style.display = "none";
+                    setTab("trace");
+                    render();
+                    hint.textContent = msg;
+                    showToast(msg, "error");
+                    return;
+                }
+
                 steps = res.snaps; steps.order = res.order; steps.dist = res.dist; steps.prev = res.prev;
                 stepIdx = steps.length - 1; // mostrar resultado final
                 document.getElementById("trace-empty").style.display = "none";
                 document.getElementById("trace-content").style.display = "block";
                 document.getElementById("trace-title").textContent = "Matriz de distancias por iteración";
-                document.getElementById("paths-title").textContent = "Rutas más cortas";
+                showPlayerUI(true);
                 buildTraceTable();
                 buildPaths();
                 setTab("trace");
                 render();
                 updatePlayerButtons();
                 hint.textContent = "Pasá el mouse —o tocá un nodo— para ver/fijar su camino mínimo.";
+                // Destino alcanzable: fijar su camino en el lienzo y avisar el costo.
+                if (hasDest && di >= 0) {
+                    pinnedNode = destId; highlightPathTo(destId);
+                    showToast(`Camino del Nodo ${label(sourceId)} al Nodo ${label(destId)} · costo ${res.dist[di]}.`, "success");
+                }
             }
 
             function clearRun() {
@@ -1159,6 +1308,136 @@
                 te.style.display = "block"; te.textContent = TRACE_EMPTY_DEFAULT;
                 document.getElementById("trace-content").style.display = "none";
                 document.getElementById("stepinfo").textContent = "";
+            }
+
+            // muestra u oculta la tabla de iteraciones + el reproductor (no aplican a "Todos los caminos")
+            function showPlayerUI(show) {
+                const tableWrap = document.getElementById("trace-table").parentElement;
+                const player = document.querySelector(".player");
+                const stepinfo = document.getElementById("stepinfo");
+                if (tableWrap) tableWrap.style.display = show ? "" : "none";
+                if (player) player.style.display = show ? "" : "none";
+                if (stepinfo) stepinfo.style.display = show ? "" : "none";
+            }
+
+            // ---------- "Todos los caminos": enumerar todos los caminos simples Origen → Destino ----------
+            const ALLPATHS_CAP = 400; // tope de caminos a enumerar (evita explosión combinatoria)
+            function allSimplePaths(srcId, dstId, cap) {
+                const order = nodes.map(n => n.id);
+                const n = order.length;
+                const s = order.indexOf(srcId), t = order.indexOf(dstId);
+                if (s < 0 || t < 0) return null;
+                const adj = order.map(() => []);
+                edges.forEach(e => {
+                    const fi = order.indexOf(e.from), ti = order.indexOf(e.to);
+                    if (fi < 0 || ti < 0) return;
+                    adj[fi].push({ to: ti, w: e.w });
+                    if (!directed) adj[ti].push({ to: fi, w: e.w });
+                });
+                const results = [];
+                const visited = Array(n).fill(false);
+                const path = [];
+                let truncated = false;
+                (function dfs(u, cost) {
+                    if (results.length >= cap) { truncated = true; return; }
+                    visited[u] = true; path.push(u);
+                    if (u === t) {
+                        results.push({ path: path.slice(), cost });
+                    } else {
+                        for (const { to, w } of adj[u]) {
+                            if (visited[to]) continue;
+                            if (results.length >= cap) { truncated = true; break; }
+                            dfs(to, cost + w);
+                        }
+                    }
+                    visited[u] = false; path.pop();
+                })(s, 0);
+                return { results, truncated, order };
+            }
+
+            function executeAllPaths() {
+                if (nodes.length < 1) { showToast("Agregá al menos un nodo primero.", "error"); return; }
+                if (sourceId == null || destId == null) { showToast("Elegí un Origen y un Destino.", "error"); return; }
+                if (sourceId === destId) { showToast("El Origen y el Destino deben ser nodos distintos.", "error"); return; }
+
+                const res = allSimplePaths(sourceId, destId, ALLPATHS_CAP);
+                if (!res) return;
+                const { results, truncated, order } = res;
+
+                if (!results.length) {
+                    clearRun();
+                    const te = document.getElementById("trace-empty");
+                    te.style.display = "block";
+                    te.textContent = `No existe ningún camino del Nodo ${label(sourceId)} al Nodo ${label(destId)}.`;
+                    document.getElementById("trace-content").style.display = "none";
+                    setTab("trace");
+                    showToast(`No hay camino del Nodo ${label(sourceId)} al Nodo ${label(destId)}.`, "error");
+                    return;
+                }
+
+                results.sort((a, b) => a.cost - b.cost);
+                const minCost = results[0].cost;
+
+                pinnedNode = null;
+                steps = [];
+                steps.mode = "allpaths";
+                steps.order = order;
+                steps.allPaths = results;
+                steps.minCost = minCost;
+                steps.shortest = results[0].path;
+                steps.activePath = results[0].path;
+                stepIdx = 0;
+
+                document.getElementById("trace-empty").style.display = "none";
+                document.getElementById("trace-content").style.display = "block";
+                document.getElementById("trace-title").textContent =
+                    `Todos los caminos: Nodo ${label(sourceId)} → Nodo ${label(destId)}`;
+                document.getElementById("paths-title").textContent =
+                    `Caminos encontrados (${results.length}${truncated ? "+" : ""})`;
+                showPlayerUI(false);
+                buildAllPathsList();
+                setTab("trace");
+                render();
+                hint.textContent = `${results.length}${truncated ? "+" : ""} caminos · el más corto (verde) cuesta ${minCost}.`;
+                const extra = truncated ? ` (se muestran los primeros ${ALLPATHS_CAP})` : "";
+                showToast(`${results.length}${truncated ? "+" : ""} caminos del Nodo ${label(sourceId)} al Nodo ${label(destId)} · más corto: costo ${minCost}${extra}.`, "success");
+            }
+
+            function buildAllPathsList() {
+                const ul = document.getElementById("paths"); ul.innerHTML = "";
+                const { allPaths, minCost } = steps;
+                allPaths.forEach((p, i) => {
+                    const li = document.createElement("li");
+                    const isShortest = p.cost === minCost;
+                    if (isShortest) li.classList.add("shortest");
+                    const routeTxt = p.path.map(x => x + 1).join(" → ");
+                    li.innerHTML = `<span class="to">Camino ${i + 1}${isShortest ? " · más corto" : ""}</span>
+          <span class="cost${isShortest ? "" : " other"}">${p.cost}</span>
+          <div class="route">${routeTxt}</div>`;
+                    li.addEventListener("mouseenter", () => applyAllPathsVisual(p.path));
+                    li.addEventListener("mouseleave", () => applyAllPathsVisual(steps.activePath));
+                    li.addEventListener("click", () => {
+                        steps.activePath = p.path; applyAllPathsVisual(p.path);
+                        ul.querySelectorAll("li").forEach(x => x.classList.remove("active"));
+                        li.classList.add("active");
+                    });
+                    ul.appendChild(li);
+                });
+            }
+
+            // resaltado en el lienzo de un camino concreto (modo "Todos los caminos")
+            function applyAllPathsVisual(pathIdx) {
+                document.querySelectorAll(".node").forEach(g => g.classList.remove("visited", "current", "onpath", "onpath-end"));
+                document.querySelectorAll(".edge-line").forEach(l => {
+                    l.classList.remove("relaxed", "tree", "path"); l.setAttribute("marker-end", directed ? "url(#arrow)" : "none");
+                });
+                document.querySelectorAll(".dist-badge").forEach(b => b.remove());
+                if (!pathIdx || !pathIdx.length) return;
+                const order = steps.order;
+                for (let i = 0; i < pathIdx.length - 1; i++) markEdge(order[pathIdx[i]], order[pathIdx[i + 1]], "path");
+                pathIdx.forEach(pi => { const g = nodeG(order[pi]); if (g) g.classList.add("onpath"); });
+                const gs = nodeG(order[pathIdx[0]]); if (gs) gs.classList.add("onpath-end");
+                const ge = nodeG(order[pathIdx[pathIdx.length - 1]]); if (ge) ge.classList.add("onpath-end");
             }
 
             // ---------- "Pasar por todos": camino de menor costo que visita todos los nodos ----------
@@ -1248,6 +1527,7 @@
                 document.getElementById("trace-content").style.display = "block";
                 document.getElementById("trace-title").textContent = "Recorrido por todos los nodos";
                 document.getElementById("paths-title").textContent = "Resumen del recorrido";
+                showPlayerUI(true);
                 buildRouteTable();
                 buildRouteSummary();
                 setTab("trace");
@@ -1355,7 +1635,14 @@
                 const { order, dist, prev } = steps;
                 const ul = document.getElementById("paths"); ul.innerHTML = "";
                 const s = order.indexOf(sourceId);
-                order.forEach((id, i) => {
+                // Si hay un Destino elegido (distinto del Origen), mostrar SOLO ese camino.
+                const dIdx = (destId != null && destId !== sourceId) ? order.indexOf(destId) : -1;
+                const onlyDest = dIdx >= 0;
+                document.getElementById("paths-title").textContent = onlyDest
+                    ? `Camino más corto: Nodo ${label(sourceId)} → Nodo ${label(destId)}`
+                    : "Rutas más cortas";
+                const targets = onlyDest ? [dIdx] : order.map((_, i) => i);
+                targets.forEach(i => {
                     if (i === s) return;
                     const li = document.createElement("li");
                     if (dist[i] === Infinity) {
@@ -1372,7 +1659,7 @@
             }
 
             // ---------- resaltado visual de un paso ----------
-            function applyStepVisual(st) {
+            function applyStepVisual(st, withTree = true) {
                 // limpiar
                 document.querySelectorAll(".node").forEach(g => g.classList.remove("visited", "current", "onpath", "onpath-end"));
                 document.querySelectorAll(".edge-line").forEach(l => {
@@ -1381,12 +1668,14 @@
                 document.querySelectorAll(".dist-badge").forEach(b => b.remove());
                 if (!st) return;
                 const order = steps.order;
-                // árbol de caminos mínimos construido hasta este paso
-                st.prev.forEach((p, i) => {
-                    if (p !== null) markEdge(order[p], order[i], "tree");
-                });
-                // aristas relajadas en este paso (sobre el árbol)
-                st.relaxed.forEach(([u, v]) => markEdge(order[u], order[v], "relaxed"));
+                if (withTree) {
+                    // árbol de caminos mínimos construido hasta este paso
+                    st.prev.forEach((p, i) => {
+                        if (p !== null) markEdge(order[p], order[i], "tree");
+                    });
+                    // aristas relajadas en este paso (sobre el árbol)
+                    st.relaxed.forEach(([u, v]) => markEdge(order[u], order[v], "relaxed"));
+                }
                 // nodos
                 st.visited.forEach((v, i) => {
                     if (v) { const g = nodeG(order[i]); if (g) g.classList.add("visited"); }
@@ -1428,9 +1717,9 @@
 
             // ---------- camino mínimo hacia un nodo (hover) ----------
             function highlightPathTo(id) {
-                if (!steps || steps.mode === "route") return;
+                if (!steps || steps.mode) return; // solo en modo Dijkstra (sin "route"/"allpaths")
                 const order = steps.order, dist = steps.dist, prev = steps.prev;
-                applyStepVisual(steps[steps.length - 1]); // base: árbol completo + distancias finales
+                applyStepVisual(steps[steps.length - 1], false); // base: distancias finales, sin el árbol verde
                 const i = order.indexOf(id);
                 if (i < 0) return;
                 if (dist[i] === Infinity) {
@@ -1448,7 +1737,9 @@
 
             // ---------- reproductor ----------
             function applyAll() {
-                if (steps && steps.mode === "route") applyRouteVisual(stepIdx); else applyStepVisual(steps[stepIdx]);
+                if (steps && steps.mode === "route") applyRouteVisual(stepIdx);
+                else if (steps && steps.mode === "allpaths") applyAllPathsVisual(steps.activePath);
+                else applyStepVisual(steps[stepIdx]);
                 highlightRow(); updateStepInfo(); updatePlayerButtons();
             }
             function updateStepInfo() {
@@ -1565,7 +1856,7 @@
             // ---------- hover: resaltar el camino mínimo hacia un nodo ----------
             let hoverNode = null;
             svg.addEventListener("mouseover", e => {
-                if (!steps || steps.mode === "route" || dragId != null) return;
+                if (!steps || steps.mode || dragId != null) return;
                 const g = e.target.closest && e.target.closest(".node");
                 if (!g) return;
                 const id = Number(g.dataset.node);
@@ -1574,7 +1865,7 @@
                 highlightPathTo(id);
             });
             svg.addEventListener("mouseout", e => {
-                if (!steps || steps.mode === "route") return;
+                if (!steps || steps.mode) return;
                 const g = e.target.closest && e.target.closest(".node");
                 if (!g) return;
                 const rel = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest(".node") : null;
@@ -1654,6 +1945,7 @@
 
             // ---------- botones ----------
             document.getElementById("run").addEventListener("click", execute);
+            document.getElementById("run-paths").addEventListener("click", executeAllPaths);
             document.getElementById("run-all").addEventListener("click", executeRoute);
             document.getElementById("clear").addEventListener("click", () => { pushUndo(); clearAll(); });
             const exampleSel = document.getElementById("example-sel");
@@ -1832,7 +2124,7 @@
 
             // ---------- fijar camino (tap / teclado) ----------
             function togglePin(id) {
-                if (!steps || steps.mode === "route") return;
+                if (!steps || steps.mode) return;
                 pinnedNode = (pinnedNode === id) ? null : id;
                 if (pinnedNode != null) { hoverNode = id; highlightPathTo(pinnedNode); }
                 else { applyStepVisual(steps[stepIdx]); hint.textContent = hints[mode]; }

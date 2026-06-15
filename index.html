@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Dijkstra</title>
+    <style>
+        :root {
+            --bg: #eef1f6;
+            --surface: #ffffff;
+            --canvas: #fbfcfe;
+            --ink: #16203a;
+            --muted: #5b6680;
+            --line: #d8dee9;
+            --line-soft: #e7ecf3;
+            --accent: #f76707;
+            /* origen / acción principal */
+            --amber: #f59f00;
+            /* nodo actual / arista relajada */
+            --amber-bg: #fff3bf;
+            --indigo: #4263eb;
+            /* nodo marcado */
+            --indigo-bg: #dbe4ff;
+            --ok: #2f9e44;
+            /* árbol de caminos mínimos */
+            --danger: #e03131;
+            --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+            --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --shadow-sm: 0 1px 2px rgba(16, 22, 38, .05);
+            --shadow: 0 1px 2px rgba(16, 22, 38, .04), 0 12px 28px -14px rgba(16, 22, 38, .22);
+            --ring: 0 0 0 3px rgba(247, 103, 7, .28);
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            margin: 0
+        }
+
+        body {
+            font-family: var(--sans);
+            color: var(--ink);
+            background:
+                radial-gradient(900px 500px at 100% -5%, #eaf0ff 0%, rgba(234, 240, 255, 0) 55%),
+                radial-gradient(900px 500px at -5% 0%, #fff1e6 0%, rgba(255, 241, 230, 0) 50%),
+                var(--bg);
+            background-attachment: fixed;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            min-height: 100vh;
+        }
+
+        /* ---- header ---- */
+        header .eyebrow {
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        header h1 {
+            margin: 2px 0 0;
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -.02em;
+        }
+
+        header p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 13.5px;
+            max-width: 60ch
+        }
+
+        /* ---- toolbar ---- */
+        .toolbar {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            box-shadow: var(--shadow);
+        }
+
+        .group {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            padding: 0 8px;
+            border-right: 1px solid var(--line-soft)
+        }
+
+        .group:last-child {
+            border-right: none
+        }
+
+        .group .lbl {
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-right: 2px
+        }
+
+        button.tool,
+        .btn {
+            font-family: var(--sans);
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid var(--line);
+            background: #fff;
+            color: var(--ink);
+            padding: 8px 11px;
+            border-radius: 9px;
+            cursor: pointer;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: .12s;
+        }
+
+        button.tool:hover,
+        .btn:hover {
+            border-color: #b9c2d4;
+            background: #f6f8fc
+        }
+
+        button.tool.active {
+            background: var(--ink);
+            color: #fff;
+            border-color: var(--ink)
+        }
+
+        /* botón Borrar en rojo */
+        button.tool#m-del {
+            color: var(--danger);
+            border-color: #f5b5b5
+        }
+
+        button.tool#m-del:hover {
+            border-color: var(--danger);
+            background: #fff5f5
+        }
+
+        button.tool#m-del.active {
+            background: var(--danger);
+            color: #fff;
+            border-color: var(--danger)
+        }
+
+        .btn.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff
+        }
+
+        .btn.primary:hover {
+            background: #e8590c;
+            border-color: #e8590c
+        }
+
+        .btn.ghost {
+            background: transparent
+        }
+
+        .btn:disabled {
+            opacity: .4;
+            cursor: not-allowed
+        }
+
+        button.tool:active,
+        .btn:active {
+            transform: translateY(1px)
+        }
+
+        button.tool:focus-visible,
+        .btn:focus-visible,
+        select:focus-visible,
+        .tabs button:focus-visible {
+            outline: none;
+            box-shadow: var(--ring)
+        }
+
+        select {
+            font-family: var(--sans);
+            font-size: 13px;
+            padding: 7px 8px;
+            border-radius: 9px;
+            border: 1px solid var(--line);
+            background: #fff;
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        .swatch {
+            width: 11px;
+            height: 11px;
+            border-radius: 3px;
+            display: inline-block
+        }
+
+        /* ---- main layout ---- */
+        .main {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 14px;
+            align-items: stretch
+        }
+
+        @media (max-width:840px) {
+            .main {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .stage {
+            position: relative;
+            background: var(--canvas);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            overflow: hidden;
+            min-height: 480px;
+            box-shadow: var(--shadow);
+        }
+
+        svg#canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            min-height: 480px;
+            touch-action: none
+        }
+
+        .hint {
+            position: absolute;
+            left: 12px;
+            top: 12px;
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--muted);
+            background: rgba(255, 255, 255, .82);
+            border: 1px solid var(--line-soft);
+            padding: 6px 9px;
+            border-radius: 8px;
+            pointer-events: none;
+            max-width: 44%;
+        }
+
+        .legend {
+            position: absolute;
+            right: 12px;
+            bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            background: rgba(255, 255, 255, .9);
+            border: 1px solid var(--line-soft);
+            border-radius: 9px;
+            padding: 8px 10px;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .legend div {
+            display: flex;
+            align-items: center;
+            gap: 7px
+        }
+
+        /* node + edge styling via classes set in JS */
+        .edge-line {
+            stroke: var(--ink);
+            stroke-width: 1.6;
+            fill: none;
+            pointer-events: none
+        }
+
+        .edge-line.relaxed {
+            stroke: var(--amber);
+            stroke-width: 3
+        }
+
+        .edge-line.tree {
+            stroke: var(--ok);
+            stroke-width: 3
+        }
+
+        .edge-line.path {
+            stroke: var(--accent);
+            stroke-width: 4
+        }
+
+        .edge-hit {
+            stroke: transparent;
+            stroke-width: 16;
+            fill: none;
+            cursor: pointer
+        }
+
+        .edge-w {
+            font-family: var(--mono);
+            font-size: 12px;
+            font-weight: 600;
+            fill: var(--ink);
+            pointer-events: none
+        }
+
+        .edge-w-bg {
+            fill: var(--canvas);
+            pointer-events: none
+        }
+
+        .node {
+            filter: drop-shadow(0 1px 1.5px rgba(16, 22, 38, .16))
+        }
+
+        .node circle {
+            fill: #fff;
+            stroke: var(--ink);
+            stroke-width: 2;
+            cursor: pointer;
+            transition: fill .15s, stroke .15s, stroke-width .12s
+        }
+
+        .node:hover circle {
+            stroke-width: 3
+        }
+
+        .node:focus {
+            outline: none
+        }
+
+        .node:focus-visible circle {
+            stroke: var(--accent);
+            stroke-width: 4
+        }
+
+        .node.visited circle {
+            fill: var(--indigo-bg);
+            stroke: var(--indigo)
+        }
+
+        .node.current circle {
+            fill: var(--amber-bg);
+            stroke: var(--amber);
+            stroke-width: 3;
+            animation: nodePulse 1.5s ease-in-out infinite
+        }
+
+        .node.source circle {
+            stroke: var(--accent);
+            stroke-width: 3.5
+        }
+
+        .node.onpath circle {
+            stroke: var(--accent);
+            stroke-width: 3.4
+        }
+
+        .node.onpath-end circle {
+            stroke: var(--accent);
+            stroke-width: 4.2;
+            fill: var(--amber-bg)
+        }
+
+        .node.pending circle {
+            stroke: var(--accent);
+            stroke-dasharray: 4 3;
+            animation: dashSpin 1s linear infinite
+        }
+
+        .node text {
+            font-family: var(--sans);
+            font-size: 14px;
+            font-weight: 700;
+            fill: var(--ink);
+            pointer-events: none;
+            user-select: none
+        }
+
+        .dist-badge rect {
+            fill: #fff;
+            stroke: var(--line);
+            stroke-width: 1
+        }
+
+        .dist-badge text {
+            font-family: var(--mono);
+            font-size: 11px;
+            font-weight: 700;
+            fill: var(--ink)
+        }
+
+        .node.current .dist-badge rect {
+            stroke: var(--amber);
+            stroke-width: 1.6
+        }
+
+        .node.source .dist-badge rect {
+            stroke: var(--accent);
+            stroke-width: 1.6
+        }
+
+        @keyframes nodePulse {
+
+            0%,
+            100% {
+                filter: drop-shadow(0 0 0 rgba(245, 159, 0, 0))
+            }
+
+            50% {
+                filter: drop-shadow(0 0 7px rgba(245, 159, 0, .6))
+            }
+        }
+
+        @keyframes dashSpin {
+            to {
+                stroke-dashoffset: -14
+            }
+        }
+
+        /* ---- sidebar ---- */
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: var(--shadow)
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--line-soft)
+        }
+
+        .tabs button {
+            flex: 1;
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            background: none;
+            border: none;
+            padding: 11px 6px;
+            cursor: pointer;
+            color: var(--muted);
+            font-weight: 600;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tabs button.active {
+            color: var(--ink);
+            border-bottom-color: var(--accent)
+        }
+
+        .panel-body {
+            padding: 14px;
+            overflow: auto;
+            flex: 1;
+            min-height: 0
+        }
+
+        .panel-body h3 {
+            margin: 0 0 8px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--muted);
+            font-family: var(--mono);
+            font-weight: 600
+        }
+
+        .empty {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.5
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-family: var(--mono);
+            font-size: 12px
+        }
+
+        th,
+        td {
+            border: 1px solid var(--line-soft);
+            padding: 5px 6px;
+            text-align: center
+        }
+
+        thead th {
+            background: #f4f7fb;
+            color: var(--muted);
+            font-weight: 600
+        }
+
+        tbody tr.cur {
+            background: var(--amber-bg)
+        }
+
+        tbody tr {
+            cursor: pointer
+        }
+
+        tbody tr:hover {
+            background: #f6f8fc
+        }
+
+        td.marked {
+            background: var(--indigo-bg);
+            color: var(--indigo);
+            font-weight: 700
+        }
+
+        .it-label {
+            text-align: left;
+            white-space: nowrap;
+            color: var(--ink)
+        }
+
+        .paths {
+            list-style: none;
+            margin: 10px 0 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px
+        }
+
+        .paths li {
+            font-size: 12.5px;
+            border: 1px solid var(--line-soft);
+            border-radius: 8px;
+            padding: 8px 10px;
+            background: #fafbfd
+        }
+
+        .paths .to {
+            font-weight: 700
+        }
+
+        .paths .route {
+            font-family: var(--mono);
+            color: var(--muted);
+            font-size: 11.5px
+        }
+
+        .paths .cost {
+            float: right;
+            font-family: var(--mono);
+            font-weight: 700;
+            color: var(--ok)
+        }
+
+        .paths .none {
+            color: var(--danger)
+        }
+
+        .player {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 12px;
+            flex-wrap: wrap
+        }
+
+        .player .btn {
+            padding: 7px 9px
+        }
+
+        .player .speed {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            color: var(--muted)
+        }
+
+        .player .speed select {
+            font-size: 12px;
+            padding: 5px 7px;
+            font-weight: 600
+        }
+
+        .stepinfo {
+            font-size: 12px;
+            color: var(--muted);
+            font-family: var(--mono);
+            margin-top: 8px;
+            min-height: 16px
+        }
+
+        /* ---- modal ---- */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(16, 22, 38, .42);
+            backdrop-filter: blur(2px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 50
+        }
+
+        .overlay.show {
+            display: flex;
+            animation: overlayIn .15s ease
+        }
+
+        .modal {
+            background: #fff;
+            border-radius: 14px;
+            padding: 20px;
+            width: 280px;
+            box-shadow: 0 20px 50px rgba(16, 22, 38, .25);
+            animation: modalIn .18s cubic-bezier(.2, .8, .2, 1)
+        }
+
+        @keyframes overlayIn {
+            from {
+                opacity: 0
+            }
+
+            to {
+                opacity: 1
+            }
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(.97)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .modal h4 {
+            margin: 0 0 4px;
+            font-size: 15px
+        }
+
+        .modal p {
+            margin: 0 0 14px;
+            font-size: 12.5px;
+            color: var(--muted)
+        }
+
+        .modal input {
+            width: 100%;
+            font-family: var(--mono);
+            font-size: 15px;
+            padding: 9px 10px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            margin-bottom: 14px
+        }
+
+        .modal .row {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end
+        }
+
+        footer {
+            color: var(--muted);
+            font-size: 11.5px;
+            text-align: center;
+            padding: 4px 0 8px
+        }
+
+        .err {
+            color: var(--danger);
+            font-size: 11.5px;
+            margin: -8px 0 12px
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <header>
+            <div class="eyebrow">Programación IV · Guía 10</div>
+            <h1>Simulador de Dijkstra</h1>
+            <p>Jhonsons Plasencia Valdez
+            </p>
+        </header>
+
+        <div class="toolbar">
+            <div class="group">
+                <span class="lbl">Modo</span>
+                <button class="tool active" data-mode="node" id="m-node" title="Crear nodos (1 o N)">＋ Nodo</button>
+                <button class="tool" data-mode="edge" id="m-edge" title="Crear aristas (2 o E)">→ Arista</button>
+                <button class="tool" data-mode="move" id="m-move" title="Mover nodos / editar peso (3 o M)">✥
+                    Mover</button>
+                <button class="tool" data-mode="delete" id="m-del" title="Borrar nodo o arista (4 o D)">🗑
+                    Borrar</button>
+            </div>
+            <div class="group">
+                <span class="lbl">Grafo</span>
+                <select id="graph-type" title="Tipo de grafo">
+                    <option value="directed">Dirigido</option>
+                    <option value="undirected">No dirigido</option>
+                </select>
+            </div>
+            <div class="group">
+                <span class="lbl">Origen</span>
+                <select id="source" aria-label="Nodo de origen"></select>
+            </div>
+            <div class="group">
+                <button class="btn primary" id="run">▶ Ejecutar Dijkstra</button>
+            </div>
+            <div class="group" style="margin-left:auto">
+                <span class="lbl">Ejemplos</span>
+                <select id="example-sel" title="Cargar un grafo de ejemplo">
+                    <option value="">Cargar ejemplo…</option>
+                    <option value="figura1">Figura 1 (guía) · 7 nodos</option>
+                    <option value="clasico">Clásico Wikipedia · 6 nodos</option>
+                    <option value="rejilla">Rejilla 4×3 · 12 nodos</option>
+                    <option value="ciudad">Red urbana · 11 nodos</option>
+                    <option value="malla">Malla circular · 9 nodos</option>
+                </select>
+                <button class="btn ghost" id="random" title="Generar un grafo conexo al azar">🎲 Aleatorio</button>
+                <button class="btn ghost" id="clear">Limpiar</button>
+            </div>
+            <div class="group">
+                <span class="lbl">Exportar</span>
+                <button class="btn ghost" id="exp-png" title="Descargar imagen PNG del lienzo">⬇ PNG</button>
+                <button class="btn ghost" id="exp-svg" title="Descargar imagen SVG del lienzo">⬇ SVG</button>
+                <button class="btn ghost" id="exp-json" title="Descargar el grafo (JSON) para reabrirlo después">⬇
+                    JSON</button>
+                <button class="btn ghost" id="imp-json" title="Importar un grafo desde un archivo JSON">⬆ JSON</button>
+                <input type="file" id="imp-file" accept="application/json,.json" style="display:none">
+            </div>
+        </div>
+
+        <div class="main">
+            <div class="stage">
+                <svg id="canvas" xmlns="http://www.w3.org/2000/svg" tabindex="0"
+                    aria-label="Lienzo del grafo. Usá Tab para enfocar nodos y el teclado para crearlos o moverlos.">
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+                            orient="auto-start-reverse">
+                            <path d="M0,0 L10,5 L0,10 z" fill="#16203a"></path>
+                        </marker>
+                        <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+                            orient="auto-start-reverse">
+                            <path d="M0,0 L10,5 L0,10 z" fill="#f59f00"></path>
+                        </marker>
+                        <marker id="arrow-tree" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+                            orient="auto-start-reverse">
+                            <path d="M0,0 L10,5 L0,10 z" fill="#2f9e44"></path>
+                        </marker>
+                        <marker id="arrow-path" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+                            orient="auto-start-reverse">
+                            <path d="M0,0 L10,5 L0,10 z" fill="#f76707"></path>
+                        </marker>
+                    </defs>
+                    <g id="g-edges"></g>
+                    <g id="g-nodes"></g>
+                </svg>
+                <div class="hint" id="hint">Hacé clic en el lienzo para crear un nodo.</div>
+                <div class="legend">
+                    <div><span class="swatch" style="background:#fff;border:2px solid var(--accent)"></span> Origen
+                    </div>
+                    <div><span class="swatch" style="background:var(--amber-bg);border:1px solid var(--amber)"></span>
+                        Nodo actual</div>
+                    <div><span class="swatch" style="background:var(--indigo-bg);border:1px solid var(--indigo)"></span>
+                        Marcado</div>
+                    <div><span class="swatch" style="background:var(--ok)"></span> Árbol mínimo</div>
+                    <div><span class="swatch" style="background:var(--accent)"></span> Camino al nodo (hover)</div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="tabs">
+                    <button class="active" data-tab="trace">Recorrido</button>
+                    <button data-tab="matrix">Matriz</button>
+                </div>
+                <div class="panel-body" id="tab-trace">
+                    <div class="empty" id="trace-empty">Ejecutá el algoritmo para ver la tabla de distancias por
+                        iteración y las rutas más cortas.</div>
+                    <div id="trace-content" style="display:none">
+                        <h3>Matriz de distancias por iteración</h3>
+                        <div style="overflow:auto">
+                            <table id="trace-table"></table>
+                        </div>
+                        <div class="player">
+                            <button class="btn" id="p-first" title="Inicio">⏮</button>
+                            <button class="btn" id="p-prev" title="Anterior (←)">◀</button>
+                            <button class="btn primary" id="p-play" title="Reproducir / Pausar (Espacio)">▶</button>
+                            <button class="btn" id="p-next" title="Siguiente (→)">▶</button>
+                            <button class="btn" id="p-last" title="Final">⏭</button>
+                            <label class="speed">Velocidad
+                                <select id="p-speed" title="Velocidad de reproducción">
+                                    <option value="1600">0.5×</option>
+                                    <option value="900" selected>1×</option>
+                                    <option value="450">2×</option>
+                                    <option value="250">4×</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="stepinfo" id="stepinfo" role="status" aria-live="polite"></div>
+                        <h3 style="margin-top:18px">Rutas más cortas</h3>
+                        <ul class="paths" id="paths"></ul>
+                    </div>
+                </div>
+                <div class="panel-body" id="tab-matrix" style="display:none">
+                    <h3>Matriz de adyacencia</h3>
+                    <div class="empty" id="matrix-empty">Agregá nodos y aristas para ver la matriz. (−1 = no hay arco)
+                    </div>
+                    <div style="overflow:auto">
+                        <table id="matrix-table"></table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>Pesos no negativos · grafo ponderado · dirigido o no dirigido · O(n²) · Atajos: <strong>1-4</strong>
+            modos · <strong>Ctrl+Z</strong> deshacer · <strong>Espacio</strong> y <strong>←/→</strong> en la reproducción ·
+            Tocá un nodo para fijar su camino</footer>
+    </div>
+
+    <!-- modal de peso -->
+    <div class="overlay" id="overlay">
+        <div class="modal">
+            <h4 id="modal-title">Peso de la arista</h4>
+            <p id="modal-sub"></p>
+            <input type="number" id="weight-input" min="0" step="1" value="1">
+            <div class="err" id="weight-err" style="display:none">El peso debe ser un número ≥ 0.</div>
+            <div class="row">
+                <button class="btn ghost" id="modal-cancel">Cancelar</button>
+                <button class="btn primary" id="modal-ok">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+            const NS = "http://www.w3.org/2000/svg";
+            const R = 22; // radio de nodo
+
+            // ---------- estado ----------
+            let nodes = [];           // {id,x,y}
+            let edges = [];           // {id,from,to,w}
+            let nodeSeq = 1, edgeSeq = 1;
+            let mode = "node";
+            let directed = true;      // grafo dirigido (true) o no dirigido (false)
+            let pendingFrom = null;   // id de nodo origen al crear arista
+            let sourceId = null;
+            let steps = null, stepIdx = 0, playing = false, timer = null;
+            let lastWeight = 1;
+            let modalCtx = null;      // {type:'add', from,to} | {type:'edit', edgeId}
+            let pinnedNode = null;    // nodo con camino "fijado" (tap en táctil / teclado)
+            let undoStack = [];       // historial para deshacer (Ctrl+Z)
+            const UNDO_MAX = 60;
+            let dragStartSnap = null; // estado capturado al iniciar un arrastre
+            let kbNudge = false;      // evita inundar el historial al mover con flechas
+            let saveTimer = null;     // debounce de guardado en localStorage
+            const LS_KEY = "dijkstra-sim-v1";
+
+            const svg = document.getElementById("canvas");
+            const gEdges = document.getElementById("g-edges");
+            const gNodes = document.getElementById("g-nodes");
+            const hint = document.getElementById("hint");
+            const sourceSel = document.getElementById("source");
+
+            // ---------- utilidades ----------
+            const idx = id => nodes.findIndex(n => n.id === id);
+            const label = id => idx(id) + 1;            // etiqueta visible = posición + 1
+            const byId = id => nodes.find(n => n.id === id);
+
+            function svgPoint(evt) {
+                const r = svg.getBoundingClientRect();
+                const cx = (evt.touches ? evt.touches[0].clientX : evt.clientX) - r.left;
+                const cy = (evt.touches ? evt.touches[0].clientY : evt.clientY) - r.top;
+                return { x: cx, y: cy };
+            }
+
+            // ---------- modos ----------
+            const hints = {
+                node: "Hacé clic en el lienzo para crear un nodo.",
+                edge: "Clic en el nodo origen y luego en el destino para crear una arista con peso.",
+                move: "Arrastrá los nodos para reubicarlos. Clic en una arista para editar su peso.",
+                delete: "Clic en un nodo o arista para borrarlo."
+            };
+            function setMode(m) {
+                mode = m; pendingFrom = null;
+                document.querySelectorAll(".tool").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
+                hint.textContent = hints[m];
+                render();
+            }
+            document.querySelectorAll(".tool").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+
+            // ---------- construir grafo ----------
+            function addNode(x, y) {
+                x = Math.max(R + 4, Math.min(svg.clientWidth - R - 4, x));
+                y = Math.max(R + 4, Math.min(svg.clientHeight - R - 4, y));
+                nodes.push({ id: nodeSeq++, x, y });
+                clearRun(); render(); refreshSource();
+            }
+            function addEdge(from, to, w) {
+                if (from === to) return;
+                let ex = edges.find(e => e.from === from && e.to === to);
+                if (!ex && !directed) ex = edges.find(e => e.from === to && e.to === from); // no dirigido: misma arista en cualquier sentido
+                if (ex) { ex.w = w; } else { edges.push({ id: edgeSeq++, from, to, w }); }
+                clearRun(); render();
+            }
+            function deleteNode(id) {
+                nodes = nodes.filter(n => n.id !== id);
+                edges = edges.filter(e => e.from !== id && e.to !== id);
+                if (sourceId === id) sourceId = null;
+                clearRun(); render(); refreshSource();
+            }
+            function deleteEdge(id) { edges = edges.filter(e => e.id !== id); clearRun(); render(); }
+
+            function clearAll() {
+                nodes = []; edges = []; sourceId = null; pendingFrom = null; nodeSeq = 1; edgeSeq = 1;
+                clearRun(); render(); refreshSource();
+            }
+
+            // ---------- dropdown de origen ----------
+            function refreshSource() {
+                const prev = sourceId;
+                sourceSel.innerHTML = "";
+                if (!nodes.length) {
+                    const o = document.createElement("option"); o.textContent = "—"; o.value = ""; sourceSel.appendChild(o);
+                    sourceId = null; return;
+                }
+                nodes.forEach(n => {
+                    const o = document.createElement("option");
+                    o.value = n.id; o.textContent = "Nodo " + label(n.id);
+                    sourceSel.appendChild(o);
+                });
+                if (prev != null && byId(prev)) { sourceId = prev; } else { sourceId = nodes[0].id; }
+                sourceSel.value = sourceId;
+            }
+            sourceSel.addEventListener("change", () => { sourceId = Number(sourceSel.value); clearRun(); render(); });
+            const typeSel = document.getElementById("graph-type");
+            typeSel.addEventListener("change", () => { pushUndo(); directed = typeSel.value === "directed"; clearRun(); render(); });
+
+            // ---------- geometría de aristas ----------
+            function edgeGeom(e) {
+                const a = byId(e.from), b = byId(e.to);
+                const hasReverse = edges.some(o => o.from === e.to && o.to === e.from);
+                const dx = b.x - a.x, dy = b.y - a.y;
+                const len = Math.hypot(dx, dy) || 1;
+                const ux = dx / len, uy = dy / len;
+                if (!hasReverse) {
+                    const x1 = a.x + ux * R, y1 = a.y + uy * R;
+                    const x2 = b.x - ux * R, y2 = b.y - uy * R;
+                    return { d: `M${x1},${y1} L${x2},${y2}`, mx: (x1 + x2) / 2, my: (y1 + y2) / 2 };
+                }
+                // curva para pares recíprocos
+                const off = 22;
+                const px = -uy, py = ux; // perpendicular
+                const cx = (a.x + b.x) / 2 + px * off, cy = (a.y + b.y) / 2 + py * off;
+                // recortar extremos hacia el nodo apuntando al punto de control
+                const a1 = Math.atan2(cy - a.y, cx - a.x), x1 = a.x + Math.cos(a1) * R, y1 = a.y + Math.sin(a1) * R;
+                const a2 = Math.atan2(cy - b.y, cx - b.x), x2 = b.x + Math.cos(a2) * R, y2 = b.y + Math.sin(a2) * R;
+                return { d: `M${x1},${y1} Q${cx},${cy} ${x2},${y2}`, mx: cx, my: cy };
+            }
+
+            // ---------- render ----------
+            function render() {
+                // aristas
+                gEdges.innerHTML = "";
+                edges.forEach(e => {
+                    const g = edgeGeom(e);
+                    const hit = document.createElementNS(NS, "path");
+                    hit.setAttribute("class", "edge-hit"); hit.setAttribute("d", g.d);
+                    hit.dataset.edge = e.id;
+                    gEdges.appendChild(hit);
+
+                    const line = document.createElementNS(NS, "path");
+                    line.setAttribute("class", "edge-line"); line.setAttribute("d", g.d);
+                    line.setAttribute("marker-end", directed ? "url(#arrow)" : "none");
+                    line.dataset.from = e.from; line.dataset.to = e.to;
+                    gEdges.appendChild(line);
+
+                    const wTxt = String(e.w);
+                    const bg = document.createElementNS(NS, "rect");
+                    const w = wTxt.length * 7 + 8;
+                    bg.setAttribute("class", "edge-w-bg");
+                    bg.setAttribute("x", g.mx - w / 2); bg.setAttribute("y", g.my - 9);
+                    bg.setAttribute("width", w); bg.setAttribute("height", 16); bg.setAttribute("rx", 4);
+                    gEdges.appendChild(bg);
+                    const t = document.createElementNS(NS, "text");
+                    t.setAttribute("class", "edge-w"); t.setAttribute("x", g.mx); t.setAttribute("y", g.my + 3);
+                    t.setAttribute("text-anchor", "middle"); t.textContent = wTxt;
+                    gEdges.appendChild(t);
+                });
+
+                // nodos
+                gNodes.innerHTML = "";
+                nodes.forEach(n => {
+                    const g = document.createElementNS(NS, "g");
+                    g.setAttribute("class", "node"); g.dataset.node = n.id;
+                    g.setAttribute("transform", `translate(${n.x},${n.y})`);
+                    g.setAttribute("tabindex", "0");
+                    g.setAttribute("role", "button");
+                    g.setAttribute("aria-label", "Nodo " + label(n.id));
+                    if (n.id === sourceId) g.classList.add("source");
+                    if (n.id === pendingFrom) g.classList.add("pending");
+
+                    const c = document.createElementNS(NS, "circle");
+                    c.setAttribute("r", R);
+                    g.appendChild(c);
+                    const t = document.createElementNS(NS, "text");
+                    t.setAttribute("text-anchor", "middle"); t.setAttribute("dy", "5");
+                    t.textContent = label(n.id);
+                    g.appendChild(t);
+                    gNodes.appendChild(g);
+                });
+
+                // si hay un recorrido activo, aplicar resaltado del paso actual
+                if (steps) applyStepVisual(steps[stepIdx]);
+                renderMatrix();
+                scheduleSave();
+            }
+
+            // ---------- matriz de adyacencia ----------
+            function renderMatrix() {
+                const tbl = document.getElementById("matrix-table");
+                const empty = document.getElementById("matrix-empty");
+                if (nodes.length < 1) { tbl.innerHTML = ""; empty.style.display = "block"; return; }
+                empty.style.display = "none";
+                const n = nodes.length;
+                let html = "<thead><tr><th></th>";
+                for (let j = 0; j < n; j++) html += `<th>${j + 1}</th>`;
+                html += "</tr></thead><tbody>";
+                for (let i = 0; i < n; i++) {
+                    html += `<tr><th>${i + 1}</th>`;
+                    for (let j = 0; j < n; j++) {
+                        if (i === j) { html += `<td>0</td>`; continue; }
+                        let e = edges.find(x => x.from === nodes[i].id && x.to === nodes[j].id);
+                        if (!e && !directed) e = edges.find(x => x.from === nodes[j].id && x.to === nodes[i].id);
+                        html += `<td>${e ? e.w : "−1"}</td>`;
+                    }
+                    html += "</tr>";
+                }
+                html += "</tbody>";
+                tbl.innerHTML = html;
+            }
+
+            // ---------- algoritmo de Dijkstra ----------
+            function runDijkstra() {
+                if (nodes.length < 1 || sourceId == null) return;
+                const order = nodes.map(n => n.id);
+                const n = order.length;
+                const adj = order.map(() => []); // lista de adyacencia: índice -> [{to:idx,w}]
+                edges.forEach(e => {
+                    const fi = order.indexOf(e.from), ti = order.indexOf(e.to);
+                    if (fi >= 0 && ti >= 0) {
+                        adj[fi].push({ to: ti, w: e.w });
+                        if (!directed) adj[ti].push({ to: fi, w: e.w }); // no dirigido: transitable en ambos sentidos
+                    }
+                });
+                const s = order.indexOf(sourceId);
+                const dist = Array(n).fill(Infinity);
+                const prev = Array(n).fill(null);
+                const visited = Array(n).fill(false);
+                dist[s] = 0;
+
+                const snaps = [];
+                const snap = (marked, relaxed, note) => snaps.push({
+                    marked, relaxed: relaxed.slice(),
+                    dist: dist.slice(), visited: visited.slice(), prev: prev.slice(), note
+                });
+                snap(null, [], "Inicialización: distancia 0 al origen, ∞ al resto.");
+
+                for (let k = 0; k < n; k++) {
+                    let u = -1, best = Infinity;
+                    for (let i = 0; i < n; i++) if (!visited[i] && dist[i] < best) { best = dist[i]; u = i; }
+                    if (u === -1) break; // nodos restantes inalcanzables
+                    visited[u] = true;
+                    const relaxed = [];
+                    adj[u].forEach(({ to, w }) => {
+                        if (!visited[to] && dist[u] + w < dist[to]) {
+                            dist[to] = dist[u] + w; prev[to] = u; relaxed.push([u, to]);
+                        }
+                    });
+                    snap(u, relaxed, `Se marca el Nodo ${u + 1} (distancia mínima ${dist[u]}). Se actualizan sus vecinos.`);
+                }
+                return { order, dist, prev, snaps };
+            }
+
+            function execute() {
+                if (nodes.length < 1) { hint.textContent = "Agregá al menos un nodo primero."; return; }
+                pinnedNode = null;
+                const res = runDijkstra();
+                steps = res.snaps; steps.order = res.order; steps.dist = res.dist; steps.prev = res.prev;
+                stepIdx = steps.length - 1; // mostrar resultado final
+                document.getElementById("trace-empty").style.display = "none";
+                document.getElementById("trace-content").style.display = "block";
+                buildTraceTable();
+                buildPaths();
+                setTab("trace");
+                render();
+                updatePlayerButtons();
+                hint.textContent = "Pasá el mouse —o tocá un nodo— para ver/fijar su camino mínimo.";
+            }
+
+            function clearRun() {
+                stopPlay(); steps = null; stepIdx = 0; pinnedNode = null;
+                document.getElementById("trace-empty").style.display = "block";
+                document.getElementById("trace-content").style.display = "none";
+                document.getElementById("stepinfo").textContent = "";
+            }
+
+            // ---------- tabla del recorrido ----------
+            function fmt(v) { return v === Infinity ? "∞" : String(v); }
+            function buildTraceTable() {
+                const order = steps.order, n = order.length;
+                let html = "<thead><tr><th class='it-label'>Iteración</th>";
+                for (let j = 0; j < n; j++) html += `<th>N${j + 1}</th>`;
+                html += "</tr></thead><tbody>";
+                steps.forEach((st, si) => {
+                    const labelTxt = si === 0 ? "Inicio" : `It. ${si} → N${st.marked + 1}`;
+                    html += `<tr data-step="${si}"><td class="it-label">${labelTxt}</td>`;
+                    for (let j = 0; j < n; j++) {
+                        const cls = (st.marked === j) ? "marked" : "";
+                        html += `<td class="${cls}">${fmt(st.dist[j])}</td>`;
+                    }
+                    html += "</tr>";
+                });
+                html += "</tbody>";
+                const tbl = document.getElementById("trace-table");
+                tbl.innerHTML = html;
+                tbl.querySelectorAll("tbody tr").forEach(tr => {
+                    tr.addEventListener("click", () => { stopPlay(); stepIdx = Number(tr.dataset.step); applyAll(); });
+                });
+                highlightRow();
+            }
+            function highlightRow() {
+                document.querySelectorAll("#trace-table tbody tr").forEach(tr => {
+                    tr.classList.toggle("cur", Number(tr.dataset.step) === stepIdx);
+                });
+            }
+
+            // ---------- rutas finales ----------
+            function buildPaths() {
+                const { order, dist, prev } = steps;
+                const ul = document.getElementById("paths"); ul.innerHTML = "";
+                const s = order.indexOf(sourceId);
+                order.forEach((id, i) => {
+                    if (i === s) return;
+                    const li = document.createElement("li");
+                    if (dist[i] === Infinity) {
+                        li.innerHTML = `<span class="to">Nodo ${i + 1}</span> <span class="cost none">sin ruta</span>
+          <div class="route">No alcanzable desde el origen.</div>`;
+                    } else {
+                        const path = []; let cur = i;
+                        while (cur !== null) { path.unshift(cur + 1); cur = prev[cur]; }
+                        li.innerHTML = `<span class="to">Nodo ${i + 1}</span> <span class="cost">${dist[i]}</span>
+          <div class="route">${path.join(" → ")}</div>`;
+                    }
+                    ul.appendChild(li);
+                });
+            }
+
+            // ---------- resaltado visual de un paso ----------
+            function applyStepVisual(st) {
+                // limpiar
+                document.querySelectorAll(".node").forEach(g => g.classList.remove("visited", "current", "onpath", "onpath-end"));
+                document.querySelectorAll(".edge-line").forEach(l => {
+                    l.classList.remove("relaxed", "tree", "path"); l.setAttribute("marker-end", directed ? "url(#arrow)" : "none");
+                });
+                document.querySelectorAll(".dist-badge").forEach(b => b.remove());
+                if (!st) return;
+                const order = steps.order;
+                // árbol de caminos mínimos construido hasta este paso
+                st.prev.forEach((p, i) => {
+                    if (p !== null) markEdge(order[p], order[i], "tree");
+                });
+                // aristas relajadas en este paso (sobre el árbol)
+                st.relaxed.forEach(([u, v]) => markEdge(order[u], order[v], "relaxed"));
+                // nodos
+                st.visited.forEach((v, i) => {
+                    if (v) { const g = nodeG(order[i]); if (g) g.classList.add("visited"); }
+                });
+                if (st.marked != null) { const g = nodeG(order[st.marked]); if (g) { g.classList.remove("visited"); g.classList.add("current"); } }
+                // etiquetas de distancia: badge con fondo; arriba salvo que otro nodo lo tape → entonces abajo
+                st.dist.forEach((d, i) => {
+                    const g = nodeG(order[i]); if (!g) return;
+                    const nd = byId(order[i]); if (!nd) return;
+                    const txt = fmt(d);
+                    const bw = txt.length * 7 + 12;
+                    const blockedAbove = nodes.some(o => o.id !== nd.id &&
+                        Math.abs(o.x - nd.x) < bw / 2 + R && (nd.y - o.y) > 0 && (nd.y - o.y) < 2 * R + 26);
+                    const ry = blockedAbove ? (R + 7) : (-R - 23);
+                    const ty = blockedAbove ? (R + 19) : (-R - 11);
+                    const badge = document.createElementNS(NS, "g");
+                    badge.setAttribute("class", "dist-badge");
+                    const rect = document.createElementNS(NS, "rect");
+                    rect.setAttribute("x", -bw / 2); rect.setAttribute("y", ry);
+                    rect.setAttribute("width", bw); rect.setAttribute("height", 16); rect.setAttribute("rx", 8);
+                    badge.appendChild(rect);
+                    const t = document.createElementNS(NS, "text");
+                    t.setAttribute("text-anchor", "middle"); t.setAttribute("y", ty);
+                    t.textContent = txt;
+                    badge.appendChild(t);
+                    g.appendChild(badge);
+                });
+            }
+            function nodeG(id) { return gNodes.querySelector(`.node[data-node="${id}"]`); }
+            function markEdge(fromId, toId, cls) {
+                let l = gEdges.querySelector(`.edge-line[data-from="${fromId}"][data-to="${toId}"]`);
+                if (!l && !directed) l = gEdges.querySelector(`.edge-line[data-from="${toId}"][data-to="${fromId}"]`);
+                if (l) {
+                    l.classList.add(cls);
+                    const m = cls === "tree" ? "url(#arrow-tree)" : cls === "path" ? "url(#arrow-path)" : "url(#arrow-amber)";
+                    l.setAttribute("marker-end", directed ? m : "none");
+                }
+            }
+
+            // ---------- camino mínimo hacia un nodo (hover) ----------
+            function highlightPathTo(id) {
+                if (!steps) return;
+                const order = steps.order, dist = steps.dist, prev = steps.prev;
+                applyStepVisual(steps[steps.length - 1]); // base: árbol completo + distancias finales
+                const i = order.indexOf(id);
+                if (i < 0) return;
+                if (dist[i] === Infinity) {
+                    const g = nodeG(id); if (g) g.classList.add("onpath-end");
+                    hint.textContent = `Nodo ${i + 1}: sin ruta desde el origen.`;
+                    return;
+                }
+                const path = []; let cur = i;
+                while (cur !== null) { path.unshift(cur); cur = prev[cur]; }
+                for (let p = 0; p < path.length - 1; p++) markEdge(order[path[p]], order[path[p + 1]], "path");
+                path.forEach(pi => { const g = nodeG(order[pi]); if (g) g.classList.add("onpath"); });
+                const ge = nodeG(id); if (ge) ge.classList.add("onpath-end");
+                hint.textContent = `Nodo ${i + 1} · costo ${dist[i]} · ${path.map(p => p + 1).join(" → ")}`;
+            }
+
+            // ---------- reproductor ----------
+            function applyAll() { applyStepVisual(steps[stepIdx]); highlightRow(); updateStepInfo(); updatePlayerButtons(); }
+            function updateStepInfo() {
+                document.getElementById("stepinfo").textContent = steps ? `Paso ${stepIdx} de ${steps.length - 1} · ${steps[stepIdx].note}` : "";
+            }
+            function updatePlayerButtons() {
+                if (!steps) return;
+                document.getElementById("p-first").disabled = stepIdx === 0;
+                document.getElementById("p-prev").disabled = stepIdx === 0;
+                document.getElementById("p-next").disabled = stepIdx === steps.length - 1;
+                document.getElementById("p-last").disabled = stepIdx === steps.length - 1;
+                document.getElementById("p-play").textContent = playing ? "⏸" : "▶";
+                updateStepInfo();
+            }
+            function goTo(i) { stepIdx = Math.max(0, Math.min(steps.length - 1, i)); applyAll(); }
+            function stopPlay() {
+                playing = false; if (timer) { clearInterval(timer); timer = null; }
+                const b = document.getElementById("p-play"); if (b) b.textContent = "▶";
+            }
+            let playDelay = 900;
+            function tick() {
+                if (stepIdx >= steps.length - 1) { stopPlay(); updatePlayerButtons(); return; }
+                stepIdx++; applyAll();
+            }
+            function togglePlay() {
+                if (!steps) return;
+                if (playing) { stopPlay(); return; }
+                if (stepIdx >= steps.length - 1) stepIdx = 0;
+                playing = true; document.getElementById("p-play").textContent = "⏸";
+                applyAll();
+                timer = setInterval(tick, playDelay);
+            }
+            document.getElementById("p-speed").addEventListener("change", e => {
+                playDelay = Number(e.target.value);
+                if (playing) { clearInterval(timer); timer = setInterval(tick, playDelay); }
+            });
+            document.getElementById("p-first").addEventListener("click", () => { stopPlay(); goTo(0); });
+            document.getElementById("p-prev").addEventListener("click", () => { stopPlay(); goTo(stepIdx - 1); });
+            document.getElementById("p-next").addEventListener("click", () => { stopPlay(); goTo(stepIdx + 1); });
+            document.getElementById("p-last").addEventListener("click", () => { stopPlay(); goTo(steps.length - 1); });
+            document.getElementById("p-play").addEventListener("click", togglePlay);
+
+            // ---------- tabs ----------
+            function setTab(name) {
+                document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+                document.getElementById("tab-trace").style.display = name === "trace" ? "block" : "none";
+                document.getElementById("tab-matrix").style.display = name === "matrix" ? "block" : "none";
+            }
+            document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+
+            // ---------- interacción en el lienzo ----------
+            let dragId = null, dragMoved = false, startPt = null;
+
+            svg.addEventListener("pointerdown", e => {
+                const pt = svgPoint(e);
+                const nodeEl = e.target.closest(".node");
+                const edgeEl = e.target.classList.contains("edge-hit") ? e.target : null;
+
+                if (nodeEl) {
+                    const id = Number(nodeEl.dataset.node);
+                    if (mode === "delete") { pushUndo(); deleteNode(id); return; }
+                    if (mode === "edge") {
+                        if (pendingFrom == null) { pendingFrom = id; render(); }
+                        else if (pendingFrom !== id) { openWeightModal({ type: "add", from: pendingFrom, to: id }); pendingFrom = null; }
+                        else { pendingFrom = null; render(); }
+                        return;
+                    }
+                    if (mode === "move") {
+                        dragId = id; dragMoved = false; startPt = pt; dragStartSnap = snapshot();
+                        svg.setPointerCapture(e.pointerId);
+                        return;
+                    }
+                    // modo "nodo": tocar un nodo fija/quita su camino mínimo (útil en táctil)
+                    if (mode === "node" && steps) { togglePin(id); }
+                    return;
+                }
+
+                if (edgeEl) {
+                    const eid = Number(edgeEl.dataset.edge);
+                    if (mode === "delete") { pushUndo(); deleteEdge(eid); return; }
+                    if (mode === "move") { const ed = edges.find(x => x.id === eid); if (ed) openWeightModal({ type: "edit", edgeId: eid, from: ed.from, to: ed.to }); return; }
+                    return;
+                }
+
+                // lienzo vacío
+                if (mode === "node") { pushUndo(); addNode(pt.x, pt.y); }
+                if (mode === "edge" && pendingFrom != null) { pendingFrom = null; render(); }
+                if (mode === "move" && pinnedNode != null) { pinnedNode = null; if (steps) applyStepVisual(steps[stepIdx]); hint.textContent = hints[mode]; }
+            });
+
+            svg.addEventListener("pointermove", e => {
+                if (dragId == null) return;
+                const pt = svgPoint(e);
+                if (Math.hypot(pt.x - startPt.x, pt.y - startPt.y) > 3) dragMoved = true;
+                const n = byId(dragId); if (!n) return;
+                n.x = Math.max(R + 4, Math.min(svg.clientWidth - R - 4, pt.x));
+                n.y = Math.max(R + 4, Math.min(svg.clientHeight - R - 4, pt.y));
+                render();
+            });
+            svg.addEventListener("pointerup", e => {
+                if (dragId != null) {
+                    try { svg.releasePointerCapture(e.pointerId); } catch (_) { }
+                    if (dragMoved && dragStartSnap) {
+                        undoStack.push(dragStartSnap);
+                        if (undoStack.length > UNDO_MAX) undoStack.shift();
+                    } else if (!dragMoved && steps) {
+                        togglePin(dragId);   // tap sin arrastre en modo Mover → fija el camino
+                    }
+                    dragStartSnap = null;
+                    dragId = null;
+                }
+            });
+
+            // ---------- hover: resaltar el camino mínimo hacia un nodo ----------
+            let hoverNode = null;
+            svg.addEventListener("mouseover", e => {
+                if (!steps || dragId != null) return;
+                const g = e.target.closest && e.target.closest(".node");
+                if (!g) return;
+                const id = Number(g.dataset.node);
+                if (id === hoverNode) return;
+                hoverNode = id;
+                highlightPathTo(id);
+            });
+            svg.addEventListener("mouseout", e => {
+                if (!steps) return;
+                const g = e.target.closest && e.target.closest(".node");
+                if (!g) return;
+                const rel = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest(".node") : null;
+                if (rel === g) return; // sigue dentro del mismo nodo
+                hoverNode = null;
+                if (pinnedNode != null) { highlightPathTo(pinnedNode); }
+                else { applyStepVisual(steps[stepIdx]); hint.textContent = hints[mode]; }
+            });
+
+            // ---------- teclado sobre nodos (accesibilidad) ----------
+            gNodes.addEventListener("keydown", e => {
+                const g = e.target.closest && e.target.closest(".node");
+                if (!g) return;
+                const id = Number(g.dataset.node);
+                const k = e.key;
+                if (mode === "delete" && (k === "Enter" || k === " " || k === "Delete" || k === "Backspace")) {
+                    e.preventDefault(); pushUndo(); deleteNode(id); return;
+                }
+                if (mode === "edge" && (k === "Enter" || k === " ")) {
+                    e.preventDefault();
+                    if (pendingFrom == null) { pendingFrom = id; render(); reFocus(id); }
+                    else if (pendingFrom !== id) { openWeightModal({ type: "add", from: pendingFrom, to: id }); pendingFrom = null; }
+                    else { pendingFrom = null; render(); reFocus(id); }
+                    return;
+                }
+                if (mode === "move" && k.indexOf("Arrow") === 0) {
+                    e.preventDefault(); e.stopPropagation();
+                    const n = byId(id); if (!n) return;
+                    const step = e.shiftKey ? 10 : 2;
+                    if (!kbNudge) { pushUndo(); kbNudge = true; }
+                    if (k === "ArrowLeft") n.x -= step;
+                    else if (k === "ArrowRight") n.x += step;
+                    else if (k === "ArrowUp") n.y -= step;
+                    else if (k === "ArrowDown") n.y += step;
+                    n.x = Math.max(R + 4, Math.min(svg.clientWidth - R - 4, n.x));
+                    n.y = Math.max(R + 4, Math.min(svg.clientHeight - R - 4, n.y));
+                    render(); reFocus(id);
+                    return;
+                }
+                if (steps && (k === "Enter" || k === " ")) {
+                    e.preventDefault(); e.stopPropagation(); togglePin(id); return;
+                }
+            });
+
+            // ---------- modal de peso ----------
+            const overlay = document.getElementById("overlay");
+            const wInput = document.getElementById("weight-input");
+            const wErr = document.getElementById("weight-err");
+            function openWeightModal(ctx) {
+                modalCtx = ctx; wErr.style.display = "none";
+                document.getElementById("modal-sub").textContent =
+                    `Nodo ${label(ctx.from)} → Nodo ${label(ctx.to)}`;
+                if (ctx.type === "edit") {
+                    const ed = edges.find(x => x.id === ctx.edgeId); wInput.value = ed ? ed.w : 1;
+                    document.getElementById("modal-title").textContent = "Editar peso";
+                } else {
+                    wInput.value = lastWeight;
+                    document.getElementById("modal-title").textContent = "Peso de la arista";
+                }
+                overlay.classList.add("show");
+                setTimeout(() => { wInput.focus(); wInput.select(); }, 30);
+            }
+            function closeModal() { overlay.classList.remove("show"); modalCtx = null; render(); }
+            function confirmModal() {
+                const v = Number(wInput.value);
+                if (!Number.isFinite(v) || v < 0) { wErr.style.display = "block"; return; }
+                lastWeight = v;
+                pushUndo();
+                if (modalCtx.type === "add") { addEdge(modalCtx.from, modalCtx.to, v); }
+                else { const ed = edges.find(x => x.id === modalCtx.edgeId); if (ed) { ed.w = v; clearRun(); render(); } }
+                closeModal();
+            }
+            document.getElementById("modal-ok").addEventListener("click", confirmModal);
+            document.getElementById("modal-cancel").addEventListener("click", closeModal);
+            wInput.addEventListener("keydown", e => { if (e.key === "Enter") confirmModal(); if (e.key === "Escape") closeModal(); });
+            overlay.addEventListener("click", e => { if (e.target === overlay) closeModal(); });
+
+            // ---------- botones ----------
+            document.getElementById("run").addEventListener("click", execute);
+            document.getElementById("clear").addEventListener("click", () => { pushUndo(); clearAll(); });
+            const exampleSel = document.getElementById("example-sel");
+            exampleSel.addEventListener("change", () => {
+                const key = exampleSel.value;
+                if (key && EXAMPLES[key]) { pushUndo(); loadGraph(EXAMPLES[key]); }
+                exampleSel.value = ""; // volver al texto «Cargar ejemplo…»
+            });
+            document.getElementById("random").addEventListener("click", () => { pushUndo(); randomGraph(); });
+            // exportar / importar
+            document.getElementById("exp-png").addEventListener("click", exportPNG);
+            document.getElementById("exp-svg").addEventListener("click", exportSVG);
+            document.getElementById("exp-json").addEventListener("click", exportJSON);
+            const impFile = document.getElementById("imp-file");
+            document.getElementById("imp-json").addEventListener("click", () => impFile.click());
+            impFile.addEventListener("change", () => { if (impFile.files[0]) importJSON(impFile.files[0]); impFile.value = ""; });
+
+            // ---------- atajos de teclado ----------
+            window.addEventListener("keydown", e => {
+                if (overlay.classList.contains("show")) return;          // el modal maneja sus propias teclas
+                const tag = (e.target && e.target.tagName || "").toLowerCase();
+                if (tag === "input" || tag === "select" || tag === "textarea") return;
+                const k = e.key.toLowerCase();
+                if ((e.ctrlKey || e.metaKey) && k === "z") { e.preventDefault(); undo(); return; }
+                if (e.ctrlKey || e.metaKey) return;  // no interferir con otros atajos del navegador
+                if (k === "1" || k === "n") { setMode("node"); }
+                else if (k === "2" || k === "e") { setMode("edge"); }
+                else if (k === "3" || k === "m") { setMode("move"); }
+                else if (k === "4" || k === "d") { setMode("delete"); }
+                else if (k === "enter") {
+                    const onCanvas = e.target === svg || (e.target.closest && e.target.closest(".node"));
+                    if (mode === "node" && onCanvas) { e.preventDefault(); pushUndo(); addNodeAuto(); }
+                }
+                else if (k === " ") { if (steps) { e.preventDefault(); togglePlay(); } }
+                else if (k === "arrowright") { if (steps) { e.preventDefault(); stopPlay(); goTo(stepIdx + 1); } }
+                else if (k === "arrowleft") { if (steps) { e.preventDefault(); stopPlay(); goTo(stepIdx - 1); } }
+                else if (k === "escape") { if (pendingFrom != null) { pendingFrom = null; render(); } }
+            });
+            window.addEventListener("keyup", e => { if (e.key && e.key.indexOf("Arrow") === 0) kbNudge = false; });
+
+            // ---------- catálogo de ejemplos ----------
+            // pos: posiciones fraccionarias [x, y] en el lienzo (0..1)
+            // edges: [origen, destino, peso] con etiquetas 1-based
+            // directed: tipo de grafo a aplicar · source: nodo de origen (1-based)
+            const EXAMPLES = {
+                // Figura 1 de la guía (PDF del profesor)
+                figura1: {
+                    name: "Figura 1 (guía)", directed: true, source: 1,
+                    pos: [[0.50, 0.13], [0.26, 0.34], [0.74, 0.34], [0.50, 0.52], [0.26, 0.78], [0.74, 0.78], [0.50, 0.92]],
+                    edges: [
+                        [1, 2, 10], [1, 3, 18], [2, 3, 6], [2, 5, 3], [3, 4, 3], [3, 6, 20],
+                        [4, 3, 2], [4, 7, 2], [5, 4, 6], [5, 7, 10], [7, 3, 10], [7, 6, 5]
+                    ]
+                },
+                // Ejemplo clásico de Wikipedia (no dirigido)
+                clasico: {
+                    name: "Clásico Wikipedia", directed: false, source: 1,
+                    pos: [[0.08, 0.50], [0.30, 0.16], [0.40, 0.58], [0.62, 0.18], [0.90, 0.50], [0.58, 0.86]],
+                    edges: [
+                        [1, 2, 7], [1, 3, 9], [1, 6, 14], [2, 3, 10], [2, 4, 15],
+                        [3, 4, 11], [3, 6, 2], [4, 5, 6], [5, 6, 9]
+                    ]
+                },
+                // Rejilla 4×3 (no dirigida): muchos caminos alternativos
+                rejilla: {
+                    name: "Rejilla 4×3", directed: false, source: 1,
+                    pos: [
+                        [0.15, 0.18], [0.38, 0.18], [0.62, 0.18], [0.85, 0.18],
+                        [0.15, 0.50], [0.38, 0.50], [0.62, 0.50], [0.85, 0.50],
+                        [0.15, 0.82], [0.38, 0.82], [0.62, 0.82], [0.85, 0.82]
+                    ],
+                    edges: [
+                        // horizontales
+                        [1, 2, 4], [2, 3, 8], [3, 4, 3], [5, 6, 7], [6, 7, 2], [7, 8, 6],
+                        [9, 10, 5], [10, 11, 9], [11, 12, 4],
+                        // verticales
+                        [1, 5, 3], [5, 9, 6], [2, 6, 2], [6, 10, 8], [3, 7, 7], [7, 11, 3],
+                        [4, 8, 5], [8, 12, 2]
+                    ]
+                },
+                // Red urbana dirigida (calles de una y dos direcciones)
+                ciudad: {
+                    name: "Red urbana", directed: true, source: 1,
+                    pos: [
+                        [0.10, 0.20], [0.30, 0.10], [0.52, 0.18], [0.75, 0.10], [0.90, 0.30],
+                        [0.18, 0.50], [0.45, 0.45], [0.70, 0.50], [0.30, 0.82], [0.55, 0.88], [0.82, 0.78]
+                    ],
+                    edges: [
+                        [1, 2, 4], [1, 6, 3], [2, 3, 5], [2, 7, 8], [3, 4, 6], [3, 7, 2],
+                        [4, 5, 4], [4, 8, 7], [5, 8, 3], [5, 11, 8], [6, 7, 5], [6, 9, 6],
+                        [7, 8, 4], [7, 10, 9], [8, 11, 3], [9, 10, 4], [10, 7, 3], [10, 11, 5], [11, 8, 2]
+                    ]
+                },
+                // Malla circular: anillo de 8 nodos + centro (no dirigida)
+                malla: {
+                    name: "Malla circular", directed: false, source: 1,
+                    pos: [
+                        [0.50, 0.10], [0.78, 0.22], [0.90, 0.50], [0.78, 0.78],
+                        [0.50, 0.90], [0.22, 0.78], [0.10, 0.50], [0.22, 0.22], [0.50, 0.50]
+                    ],
+                    edges: [
+                        // anillo exterior
+                        [1, 2, 4], [2, 3, 6], [3, 4, 3], [4, 5, 5], [5, 6, 4], [6, 7, 6], [7, 8, 3], [8, 1, 5],
+                        // radios al centro (nodo 9)
+                        [1, 9, 7], [2, 9, 9], [3, 9, 2], [4, 9, 8], [5, 9, 5], [6, 9, 6], [7, 9, 4], [8, 9, 7]
+                    ]
+                }
+            };
+
+            // ---------- cargador genérico de un ejemplo ----------
+            function loadGraph(spec) {
+                clearAll();
+                if (spec.directed != null) {
+                    directed = spec.directed;
+                    typeSel.value = directed ? "directed" : "undirected";
+                }
+                const W = svg.clientWidth || 700, H = svg.clientHeight || 480;
+                spec.pos.forEach(([fx, fy]) => nodes.push({ id: nodeSeq++, x: fx * W, y: fy * H }));
+                const ids = nodes.map(n => n.id);
+                spec.edges.forEach(([f, t, w]) => edges.push({ id: edgeSeq++, from: ids[f - 1], to: ids[t - 1], w }));
+                refreshSource();
+                sourceId = ids[(spec.source || 1) - 1]; sourceSel.value = sourceId;
+                clearRun(); render();
+                hint.textContent = `Ejemplo «${spec.name}» cargado (${nodes.length} nodos). Pulsá «Ejecutar Dijkstra».`;
+            }
+
+            // ---------- generador de grafo aleatorio ----------
+            function shuffle(a) {
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            }
+            function randomGraph() {
+                clearAll();
+                const W = svg.clientWidth || 700, H = svg.clientHeight || 480;
+                const target = 6 + Math.floor(Math.random() * 7);   // entre 6 y 12 nodos
+                const minD = Math.min(W, H) * 0.18;                 // separación mínima
+                const pad = R + 16;
+                const pts = [];
+                let guard = 0;
+                while (pts.length < target && guard < 5000) {
+                    guard++;
+                    const x = pad + Math.random() * (W - 2 * pad);
+                    const y = pad + Math.random() * (H - 2 * pad);
+                    if (pts.every(p => Math.hypot(p.x - x, p.y - y) > minD)) pts.push({ x, y });
+                }
+                pts.forEach(p => nodes.push({ id: nodeSeq++, x: p.x, y: p.y }));
+                const ids = nodes.map(n => n.id);
+                const m = nodes.length;
+                const seen = new Set();
+                const rw = () => 1 + Math.floor(Math.random() * 20);     // peso 1..20
+                const has = (a, b) => seen.has(a + "-" + b) || (!directed && seen.has(b + "-" + a));
+                const add = (a, b) => { edges.push({ id: edgeSeq++, from: ids[a], to: ids[b], w: rw() }); seen.add(a + "-" + b); };
+
+                // árbol de expansión: garantiza que todo sea alcanzable desde la raíz
+                const ord = shuffle([...Array(m).keys()]);
+                for (let i = 1; i < m; i++) {
+                    const child = ord[i];
+                    const parent = ord[Math.floor(Math.random() * i)];
+                    add(parent, child); // dirigido raíz → hoja
+                }
+                // aristas extra para enriquecer el grafo
+                const extra = Math.round(m * 0.8);
+                for (let added = 0, tries = 0; added < extra && tries < extra * 25; tries++) {
+                    const a = Math.floor(Math.random() * m), b = Math.floor(Math.random() * m);
+                    if (a === b || has(a, b)) continue;
+                    add(a, b); added++;
+                }
+                refreshSource();
+                sourceId = ids[ord[0]]; sourceSel.value = sourceId;   // origen = raíz del árbol
+                clearRun(); render();
+                hint.textContent = `Grafo aleatorio: ${m} nodos, ${edges.length} aristas (origen: Nodo ${ord[0] + 1}). Pulsá «Ejecutar Dijkstra».`;
+            }
+
+            // ---------- fijar camino (tap / teclado) ----------
+            function togglePin(id) {
+                if (!steps) return;
+                pinnedNode = (pinnedNode === id) ? null : id;
+                if (pinnedNode != null) { hoverNode = id; highlightPathTo(pinnedNode); }
+                else { applyStepVisual(steps[stepIdx]); hint.textContent = hints[mode]; }
+            }
+
+            // ---------- historial (deshacer · Ctrl+Z) ----------
+            function snapshot() {
+                return JSON.stringify({ nodes, edges, nodeSeq, edgeSeq, directed, sourceId });
+            }
+            function pushUndo() {
+                undoStack.push(snapshot());
+                if (undoStack.length > UNDO_MAX) undoStack.shift();
+            }
+            function undo() {
+                if (!undoStack.length) { hint.textContent = "Nada para deshacer."; return; }
+                const s = JSON.parse(undoStack.pop());
+                nodes = s.nodes; edges = s.edges;
+                nodeSeq = s.nodeSeq; edgeSeq = s.edgeSeq;
+                directed = s.directed; typeSel.value = directed ? "directed" : "undirected";
+                sourceId = s.sourceId; pinnedNode = null;
+                refreshSource();
+                if (sourceId != null && byId(sourceId)) sourceSel.value = sourceId;
+                clearRun(); render();
+                hint.textContent = "Acción deshecha (Ctrl+Z).";
+            }
+
+            // ---------- persistencia (localStorage) ----------
+            function saveState() {
+                try { localStorage.setItem(LS_KEY, JSON.stringify({ nodes, edges, nodeSeq, edgeSeq, directed, sourceId })); }
+                catch (_) { }
+            }
+            function scheduleSave() {
+                if (saveTimer) clearTimeout(saveTimer);
+                saveTimer = setTimeout(saveState, 250);
+            }
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(LS_KEY);
+                    if (!raw) return false;
+                    const s = JSON.parse(raw);
+                    if (!s || !Array.isArray(s.nodes) || !s.nodes.length) return false;
+                    nodes = s.nodes; edges = Array.isArray(s.edges) ? s.edges : [];
+                    nodeSeq = s.nodeSeq || (nodes.reduce((m, n) => Math.max(m, n.id), 0) + 1);
+                    edgeSeq = s.edgeSeq || (edges.reduce((m, e) => Math.max(m, e.id), 0) + 1);
+                    directed = !!s.directed; typeSel.value = directed ? "directed" : "undirected";
+                    sourceId = (s.sourceId != null && nodes.some(n => n.id === s.sourceId)) ? s.sourceId : null;
+                    return true;
+                } catch (_) { return false; }
+            }
+
+            // ---------- exportar / importar ----------
+            function download(blob, filename) {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url; a.download = filename;
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }
+            function exportJSON() {
+                const data = JSON.stringify({ nodes, edges, directed, sourceId, nodeSeq, edgeSeq }, null, 2);
+                download(new Blob([data], { type: "application/json" }), "grafo-dijkstra.json");
+            }
+            function svgMarkup() {
+                const W = svg.clientWidth || 700, H = svg.clientHeight || 480;
+                const clone = svg.cloneNode(true);
+                clone.removeAttribute("tabindex");
+                clone.setAttribute("width", W); clone.setAttribute("height", H);
+                clone.setAttribute("viewBox", `0 0 ${W} ${H}`);
+                const bg = document.createElementNS(NS, "rect");
+                bg.setAttribute("x", 0); bg.setAttribute("y", 0);
+                bg.setAttribute("width", W); bg.setAttribute("height", H);
+                bg.setAttribute("fill", "#fbfcfe");
+                clone.insertBefore(bg, clone.firstChild);
+                const style = document.createElementNS(NS, "style");
+                const pageStyle = document.querySelector("style");
+                style.textContent = pageStyle ? pageStyle.textContent : "";
+                clone.insertBefore(style, clone.firstChild);
+                return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
+            }
+            function exportSVG() {
+                download(new Blob([svgMarkup()], { type: "image/svg+xml;charset=utf-8" }), "grafo-dijkstra.svg");
+            }
+            function exportPNG() {
+                const W = svg.clientWidth || 700, H = svg.clientHeight || 480;
+                const url = URL.createObjectURL(new Blob([svgMarkup()], { type: "image/svg+xml;charset=utf-8" }));
+                const img = new Image();
+                img.onload = () => {
+                    const scale = 2;
+                    const c = document.createElement("canvas");
+                    c.width = W * scale; c.height = H * scale;
+                    const ctx = c.getContext("2d");
+                    ctx.scale(scale, scale);
+                    ctx.drawImage(img, 0, 0);
+                    URL.revokeObjectURL(url);
+                    c.toBlob(b => { if (b) download(b, "grafo-dijkstra.png"); }, "image/png");
+                };
+                img.onerror = () => { URL.revokeObjectURL(url); hint.textContent = "No se pudo exportar el PNG."; };
+                img.src = url;
+            }
+            function importJSON(file) {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    try {
+                        const s = JSON.parse(reader.result);
+                        if (!Array.isArray(s.nodes)) throw new Error("formato");
+                        pushUndo();
+                        clearAll();
+                        nodes = s.nodes; edges = Array.isArray(s.edges) ? s.edges : [];
+                        nodeSeq = s.nodeSeq || (nodes.reduce((m, n) => Math.max(m, n.id), 0) + 1);
+                        edgeSeq = s.edgeSeq || (edges.reduce((m, e) => Math.max(m, e.id), 0) + 1);
+                        directed = !!s.directed; typeSel.value = directed ? "directed" : "undirected";
+                        refreshSource();
+                        if (s.sourceId != null && byId(s.sourceId)) { sourceId = s.sourceId; sourceSel.value = sourceId; }
+                        clearRun(); render();
+                        hint.textContent = `Grafo importado (${nodes.length} nodos). Pulsá «Ejecutar Dijkstra».`;
+                    } catch (_) { hint.textContent = "No se pudo importar: el archivo no es un grafo válido."; }
+                };
+                reader.readAsText(file);
+            }
+
+            // ---------- alta de nodo por teclado ----------
+            function reFocus(id) {
+                const g = nodeG(id);
+                if (g && g.focus) { try { g.focus(); } catch (_) { } }
+            }
+            function addNodeAuto() {
+                const W = svg.clientWidth || 700, H = svg.clientHeight || 480;
+                const gap = 3 * R, m = R + 18;
+                const cols = Math.max(1, Math.floor((W - 2 * m) / gap) + 1);
+                const i = nodes.length;
+                const x = Math.min(m + (i % cols) * gap, W - m);
+                const y = Math.min(m + Math.floor(i / cols) * gap, H - m);
+                addNode(x, y);
+                reFocus(nodes[nodes.length - 1].id);
+            }
+
+            // ---------- inicio ----------
+            function init() {
+                loadState();
+                refreshSource();
+                if (sourceId != null && byId(sourceId)) sourceSel.value = sourceId;
+                render();
+            }
+            // esperar a que el SVG tenga tamaño
+            if (svg.clientWidth) init(); else requestAnimationFrame(init);
+            window.addEventListener("resize", () => { render(); });
+        })();
+    </script>
+</body>
+
+</html>

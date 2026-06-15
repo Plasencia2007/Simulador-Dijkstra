@@ -737,7 +737,14 @@
                 <select id="source" aria-label="Nodo de origen"></select>
             </div>
             <div class="group">
+                <span class="lbl">Destino</span>
+                <select id="dest" aria-label="Nodo de destino"></select>
+            </div>
+            <div class="group">
                 <button class="btn primary" id="run">▶ Ejecutar Dijkstra</button>
+                <button class="btn" id="run-all"
+                    title="Ruta de menor costo que pasa por TODOS los nodos, del Origen al Destino">🧭 Pasar por
+                    todos</button>
             </div>
             <div class="group" style="margin-left:auto">
                 <span class="lbl">Ejemplos</span>
@@ -810,7 +817,7 @@
                     <div class="empty" id="trace-empty">Ejecutá el algoritmo para ver la tabla de distancias por
                         iteración y las rutas más cortas.</div>
                     <div id="trace-content" style="display:none">
-                        <h3>Matriz de distancias por iteración</h3>
+                        <h3 id="trace-title">Matriz de distancias por iteración</h3>
                         <div style="overflow:auto">
                             <table id="trace-table"></table>
                         </div>
@@ -830,7 +837,7 @@
                             </label>
                         </div>
                         <div class="stepinfo" id="stepinfo" role="status" aria-live="polite"></div>
-                        <h3 style="margin-top:18px">Rutas más cortas</h3>
+                        <h3 id="paths-title" style="margin-top:18px">Rutas más cortas</h3>
                         <ul class="paths" id="paths"></ul>
                     </div>
                 </div>
@@ -869,6 +876,7 @@
             "use strict";
             const NS = "http://www.w3.org/2000/svg";
             const R = 22; // radio de nodo
+            const MAX_ROUTE_NODES = 16; // tope para el "Pasar por todos" (Held-Karp, 2^n)
 
             // ---------- estado ----------
             let nodes = [];           // {id,x,y}
@@ -878,6 +886,7 @@
             let directed = true;      // grafo dirigido (true) o no dirigido (false)
             let pendingFrom = null;   // id de nodo origen al crear arista
             let sourceId = null;
+            let destId = null;        // nodo de destino para "Pasar por todos"
             let steps = null, stepIdx = 0, playing = false, timer = null;
             let lastWeight = 1;
             let modalCtx = null;      // {type:'add', from,to} | {type:'edit', edgeId}
@@ -894,6 +903,8 @@
             const gNodes = document.getElementById("g-nodes");
             const hint = document.getElementById("hint");
             const sourceSel = document.getElementById("source");
+            const destSel = document.getElementById("dest");
+            const TRACE_EMPTY_DEFAULT = document.getElementById("trace-empty").textContent;
 
             // ---------- utilidades ----------
             const idx = id => nodes.findIndex(n => n.id === id);
@@ -951,21 +962,30 @@
 
             // ---------- dropdown de origen ----------
             function refreshSource() {
-                const prev = sourceId;
+                const prev = sourceId, prevD = destId;
                 sourceSel.innerHTML = "";
+                destSel.innerHTML = "";
                 if (!nodes.length) {
                     const o = document.createElement("option"); o.textContent = "—"; o.value = ""; sourceSel.appendChild(o);
-                    sourceId = null; return;
+                    const o2 = document.createElement("option"); o2.textContent = "—"; o2.value = ""; destSel.appendChild(o2);
+                    sourceId = null; destId = null; return;
                 }
                 nodes.forEach(n => {
                     const o = document.createElement("option");
                     o.value = n.id; o.textContent = "Nodo " + label(n.id);
                     sourceSel.appendChild(o);
+                    const o2 = document.createElement("option");
+                    o2.value = n.id; o2.textContent = "Nodo " + label(n.id);
+                    destSel.appendChild(o2);
                 });
                 if (prev != null && byId(prev)) { sourceId = prev; } else { sourceId = nodes[0].id; }
                 sourceSel.value = sourceId;
+                // destino por defecto: el último nodo (distinto del origen siempre que se pueda)
+                if (prevD != null && byId(prevD)) { destId = prevD; } else { destId = nodes[nodes.length - 1].id; }
+                destSel.value = destId;
             }
             sourceSel.addEventListener("change", () => { sourceId = Number(sourceSel.value); clearRun(); render(); });
+            destSel.addEventListener("change", () => { destId = Number(destSel.value); clearRun(); render(); });
             const typeSel = document.getElementById("graph-type");
             typeSel.addEventListener("change", () => { pushUndo(); directed = typeSel.value === "directed"; clearRun(); render(); });
 
@@ -1044,7 +1064,7 @@
                 });
 
                 // si hay un recorrido activo, aplicar resaltado del paso actual
-                if (steps) applyStepVisual(steps[stepIdx]);
+                if (steps) { if (steps.mode === "route") applyRouteVisual(stepIdx); else applyStepVisual(steps[stepIdx]); }
                 renderMatrix();
                 scheduleSave();
             }
@@ -1123,6 +1143,8 @@
                 stepIdx = steps.length - 1; // mostrar resultado final
                 document.getElementById("trace-empty").style.display = "none";
                 document.getElementById("trace-content").style.display = "block";
+                document.getElementById("trace-title").textContent = "Matriz de distancias por iteración";
+                document.getElementById("paths-title").textContent = "Rutas más cortas";
                 buildTraceTable();
                 buildPaths();
                 setTab("trace");
@@ -1133,9 +1155,169 @@
 
             function clearRun() {
                 stopPlay(); steps = null; stepIdx = 0; pinnedNode = null;
-                document.getElementById("trace-empty").style.display = "block";
+                const te = document.getElementById("trace-empty");
+                te.style.display = "block"; te.textContent = TRACE_EMPTY_DEFAULT;
                 document.getElementById("trace-content").style.display = "none";
                 document.getElementById("stepinfo").textContent = "";
+            }
+
+            // ---------- "Pasar por todos": camino de menor costo que visita todos los nodos ----------
+            // Problema del camino del viajante (Hamiltoniano abierto) con extremos fijos: Origen → Destino.
+            // Se resuelve exacto con programación dinámica sobre subconjuntos (Held-Karp), O(2^n · n²).
+            function runRoute() {
+                const order = nodes.map(n => n.id);
+                const n = order.length;
+                const s = order.indexOf(sourceId);
+                const t = order.indexOf(destId);
+                if (s < 0 || t < 0) return { error: "Elegí un Origen y un Destino válidos." };
+                if (n === 1) return { route: [0], cost: 0, legs: [], order };
+                if (s === t) return { error: "El Origen y el Destino deben ser nodos distintos." };
+                if (n > MAX_ROUTE_NODES) return { error: `Demasiados nodos (${n}). El recorrido exacto admite hasta ${MAX_ROUTE_NODES}.` };
+
+                // matriz de costos (Infinity = no hay arco)
+                const w = Array.from({ length: n }, () => new Float64Array(n).fill(Infinity));
+                edges.forEach(e => {
+                    const fi = order.indexOf(e.from), ti = order.indexOf(e.to);
+                    if (fi < 0 || ti < 0) return;
+                    if (e.w < w[fi][ti]) w[fi][ti] = e.w;
+                    if (!directed && e.w < w[ti][fi]) w[ti][fi] = e.w;
+                });
+
+                const full = (1 << n) - 1;
+                const dp = new Float64Array((1 << n) * n).fill(Infinity);
+                const par = new Int16Array((1 << n) * n).fill(-1);
+                const at = (m, j) => m * n + j;
+                dp[at(1 << s, s)] = 0;
+                for (let mask = 0; mask <= full; mask++) {
+                    if (!(mask & (1 << s))) continue;            // todo camino empieza en el Origen
+                    for (let j = 0; j < n; j++) {
+                        if (!(mask & (1 << j))) continue;
+                        const cur = dp[at(mask, j)];
+                        if (cur === Infinity) continue;
+                        if (j === t && mask !== full) continue;  // el Destino sólo puede ser el último nodo
+                        for (let k = 0; k < n; k++) {
+                            if (mask & (1 << k)) continue;
+                            const cw = w[j][k];
+                            if (cw === Infinity) continue;
+                            const nm = mask | (1 << k), nc = cur + cw;
+                            if (nc < dp[at(nm, k)]) { dp[at(nm, k)] = nc; par[at(nm, k)] = j; }
+                        }
+                    }
+                }
+                const best = dp[at(full, t)];
+                if (best === Infinity) {
+                    return { error: "No existe un recorrido que pase por todos los nodos del Origen al Destino con las aristas actuales." };
+                }
+                // reconstruir el orden de visita
+                const route = [];
+                let mask = full, j = t;
+                while (j !== -1) { route.unshift(j); const pj = par[at(mask, j)]; mask &= ~(1 << j); j = pj; }
+                const legs = [];
+                for (let i = 1; i < route.length; i++) legs.push(w[route[i - 1]][route[i]]);
+                return { route, cost: best, legs, order };
+            }
+
+            function executeRoute() {
+                if (nodes.length < 1) { hint.textContent = "Agregá al menos un nodo primero."; return; }
+                const res = runRoute();
+                if (res.error) {
+                    clearRun();
+                    const te = document.getElementById("trace-empty");
+                    te.style.display = "block"; te.textContent = res.error;
+                    setTab("trace");
+                    hint.textContent = res.error;
+                    return;
+                }
+                pinnedNode = null;
+                const route = res.route;
+                const stepsArr = [];
+                let cum = 0;
+                for (let k = 0; k < route.length; k++) {
+                    let note;
+                    if (k === 0) { note = `Inicio en el Nodo ${route[0] + 1}.`; }
+                    else {
+                        cum += res.legs[k - 1];
+                        note = `Nodo ${route[k - 1] + 1} → Nodo ${route[k] + 1} (peso ${res.legs[k - 1]}). Costo acumulado: ${cum}.`;
+                    }
+                    stepsArr.push({ k, note });
+                }
+                steps = stepsArr;
+                steps.mode = "route"; steps.order = res.order; steps.route = route; steps.legs = res.legs; steps.cost = res.cost;
+                stepIdx = steps.length - 1;
+                document.getElementById("trace-empty").style.display = "none";
+                document.getElementById("trace-content").style.display = "block";
+                document.getElementById("trace-title").textContent = "Recorrido por todos los nodos";
+                document.getElementById("paths-title").textContent = "Resumen del recorrido";
+                buildRouteTable();
+                buildRouteSummary();
+                setTab("trace");
+                render();
+                updatePlayerButtons();
+                hint.textContent = `Recorrido (todos los nodos) · costo ${res.cost} · ${route.map(i => i + 1).join(" → ")}`;
+            }
+
+            function buildRouteTable() {
+                const route = steps.route, legs = steps.legs;
+                let html = "<thead><tr><th class='it-label'>Paso</th><th>Arista</th><th>Peso</th><th>Acum.</th></tr></thead><tbody>";
+                let cum = 0;
+                for (let k = 0; k < route.length; k++) {
+                    let arista, peso;
+                    if (k === 0) { arista = `N${route[0] + 1}`; peso = "—"; }
+                    else { arista = `N${route[k - 1] + 1}→N${route[k] + 1}`; peso = legs[k - 1]; cum += legs[k - 1]; }
+                    html += `<tr data-step="${k}"><td class="it-label">${k === 0 ? "Inicio" : "Paso " + k}</td><td>${arista}</td><td>${peso}</td><td>${k === 0 ? 0 : cum}</td></tr>`;
+                }
+                html += "</tbody>";
+                const tbl = document.getElementById("trace-table");
+                tbl.innerHTML = html;
+                tbl.querySelectorAll("tbody tr").forEach(tr => {
+                    tr.addEventListener("click", () => { stopPlay(); stepIdx = Number(tr.dataset.step); applyAll(); });
+                });
+                highlightRow();
+            }
+
+            function buildRouteSummary() {
+                const ul = document.getElementById("paths"); ul.innerHTML = "";
+                const route = steps.route;
+                const li = document.createElement("li");
+                li.innerHTML = `<span class="to">Nodo ${route[0] + 1} → Nodo ${route[route.length - 1] + 1}</span> <span class="cost">${steps.cost}</span>
+          <div class="route">${route.map(i => i + 1).join(" → ")}</div>`;
+                ul.appendChild(li);
+                const li2 = document.createElement("li");
+                li2.innerHTML = `<div class="route">Pasa por los ${route.length} nodos · costo total ${steps.cost}.</div>`;
+                ul.appendChild(li2);
+            }
+
+            // resaltado del recorrido hasta el paso k (orden de visita en los badges)
+            function applyRouteVisual(k) {
+                document.querySelectorAll(".node").forEach(g => g.classList.remove("visited", "current", "onpath", "onpath-end"));
+                document.querySelectorAll(".edge-line").forEach(l => {
+                    l.classList.remove("relaxed", "tree", "path"); l.setAttribute("marker-end", directed ? "url(#arrow)" : "none");
+                });
+                document.querySelectorAll(".dist-badge").forEach(b => b.remove());
+                const order = steps.order, route = steps.route;
+                for (let i = 1; i <= k; i++) markEdge(order[route[i - 1]], order[route[i]], "path");
+                for (let i = 0; i <= k; i++) {
+                    const g = nodeG(order[route[i]]); if (!g) continue;
+                    g.classList.add("onpath");
+                    addOrderBadge(g, i + 1);
+                }
+                const gs = nodeG(order[route[0]]); if (gs) gs.classList.add("onpath-end");
+                if (k === route.length - 1) { const gt = nodeG(order[route[route.length - 1]]); if (gt) gt.classList.add("onpath-end"); }
+                const gc = nodeG(order[route[k]]); if (gc) { gc.classList.remove("onpath"); gc.classList.add("current"); }
+            }
+            function addOrderBadge(g, num) {
+                const txt = String(num), bw = txt.length * 7 + 12;
+                const badge = document.createElementNS(NS, "g");
+                badge.setAttribute("class", "dist-badge");
+                const rect = document.createElementNS(NS, "rect");
+                rect.setAttribute("x", -bw / 2); rect.setAttribute("y", -R - 23);
+                rect.setAttribute("width", bw); rect.setAttribute("height", 16); rect.setAttribute("rx", 8);
+                badge.appendChild(rect);
+                const t = document.createElementNS(NS, "text");
+                t.setAttribute("text-anchor", "middle"); t.setAttribute("y", -R - 11);
+                t.textContent = txt;
+                badge.appendChild(t);
+                g.appendChild(badge);
             }
 
             // ---------- tabla del recorrido ----------
@@ -1246,7 +1428,7 @@
 
             // ---------- camino mínimo hacia un nodo (hover) ----------
             function highlightPathTo(id) {
-                if (!steps) return;
+                if (!steps || steps.mode === "route") return;
                 const order = steps.order, dist = steps.dist, prev = steps.prev;
                 applyStepVisual(steps[steps.length - 1]); // base: árbol completo + distancias finales
                 const i = order.indexOf(id);
@@ -1265,7 +1447,10 @@
             }
 
             // ---------- reproductor ----------
-            function applyAll() { applyStepVisual(steps[stepIdx]); highlightRow(); updateStepInfo(); updatePlayerButtons(); }
+            function applyAll() {
+                if (steps && steps.mode === "route") applyRouteVisual(stepIdx); else applyStepVisual(steps[stepIdx]);
+                highlightRow(); updateStepInfo(); updatePlayerButtons();
+            }
             function updateStepInfo() {
                 document.getElementById("stepinfo").textContent = steps ? `Paso ${stepIdx} de ${steps.length - 1} · ${steps[stepIdx].note}` : "";
             }
@@ -1380,7 +1565,7 @@
             // ---------- hover: resaltar el camino mínimo hacia un nodo ----------
             let hoverNode = null;
             svg.addEventListener("mouseover", e => {
-                if (!steps || dragId != null) return;
+                if (!steps || steps.mode === "route" || dragId != null) return;
                 const g = e.target.closest && e.target.closest(".node");
                 if (!g) return;
                 const id = Number(g.dataset.node);
@@ -1389,7 +1574,7 @@
                 highlightPathTo(id);
             });
             svg.addEventListener("mouseout", e => {
-                if (!steps) return;
+                if (!steps || steps.mode === "route") return;
                 const g = e.target.closest && e.target.closest(".node");
                 if (!g) return;
                 const rel = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest(".node") : null;
@@ -1469,6 +1654,7 @@
 
             // ---------- botones ----------
             document.getElementById("run").addEventListener("click", execute);
+            document.getElementById("run-all").addEventListener("click", executeRoute);
             document.getElementById("clear").addEventListener("click", () => { pushUndo(); clearAll(); });
             const exampleSel = document.getElementById("example-sel");
             exampleSel.addEventListener("change", () => {
@@ -1646,7 +1832,7 @@
 
             // ---------- fijar camino (tap / teclado) ----------
             function togglePin(id) {
-                if (!steps) return;
+                if (!steps || steps.mode === "route") return;
                 pinnedNode = (pinnedNode === id) ? null : id;
                 if (pinnedNode != null) { hoverNode = id; highlightPathTo(pinnedNode); }
                 else { applyStepVisual(steps[stepIdx]); hint.textContent = hints[mode]; }
@@ -1654,7 +1840,7 @@
 
             // ---------- historial (deshacer · Ctrl+Z) ----------
             function snapshot() {
-                return JSON.stringify({ nodes, edges, nodeSeq, edgeSeq, directed, sourceId });
+                return JSON.stringify({ nodes, edges, nodeSeq, edgeSeq, directed, sourceId, destId });
             }
             function pushUndo() {
                 undoStack.push(snapshot());
@@ -1666,7 +1852,7 @@
                 nodes = s.nodes; edges = s.edges;
                 nodeSeq = s.nodeSeq; edgeSeq = s.edgeSeq;
                 directed = s.directed; typeSel.value = directed ? "directed" : "undirected";
-                sourceId = s.sourceId; pinnedNode = null;
+                sourceId = s.sourceId; destId = s.destId; pinnedNode = null;
                 refreshSource();
                 if (sourceId != null && byId(sourceId)) sourceSel.value = sourceId;
                 clearRun(); render();
@@ -1675,7 +1861,7 @@
 
             // ---------- persistencia (localStorage) ----------
             function saveState() {
-                try { localStorage.setItem(LS_KEY, JSON.stringify({ nodes, edges, nodeSeq, edgeSeq, directed, sourceId })); }
+                try { localStorage.setItem(LS_KEY, JSON.stringify({ nodes, edges, nodeSeq, edgeSeq, directed, sourceId, destId })); }
                 catch (_) { }
             }
             function scheduleSave() {
@@ -1693,6 +1879,7 @@
                     edgeSeq = s.edgeSeq || (edges.reduce((m, e) => Math.max(m, e.id), 0) + 1);
                     directed = !!s.directed; typeSel.value = directed ? "directed" : "undirected";
                     sourceId = (s.sourceId != null && nodes.some(n => n.id === s.sourceId)) ? s.sourceId : null;
+                    destId = (s.destId != null && nodes.some(n => n.id === s.destId)) ? s.destId : null;
                     return true;
                 } catch (_) { return false; }
             }
@@ -1706,7 +1893,7 @@
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
             }
             function exportJSON() {
-                const data = JSON.stringify({ nodes, edges, directed, sourceId, nodeSeq, edgeSeq }, null, 2);
+                const data = JSON.stringify({ nodes, edges, directed, sourceId, destId, nodeSeq, edgeSeq }, null, 2);
                 download(new Blob([data], { type: "application/json" }), "grafo-dijkstra.json");
             }
             function svgMarkup() {
@@ -1760,6 +1947,7 @@
                         directed = !!s.directed; typeSel.value = directed ? "directed" : "undirected";
                         refreshSource();
                         if (s.sourceId != null && byId(s.sourceId)) { sourceId = s.sourceId; sourceSel.value = sourceId; }
+                        if (s.destId != null && byId(s.destId)) { destId = s.destId; destSel.value = destId; }
                         clearRun(); render();
                         hint.textContent = `Grafo importado (${nodes.length} nodos). Pulsá «Ejecutar Dijkstra».`;
                     } catch (_) { hint.textContent = "No se pudo importar: el archivo no es un grafo válido."; }

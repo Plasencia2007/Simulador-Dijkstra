@@ -534,6 +534,12 @@
             font-weight: 700
         }
 
+        /* Floyd-Warshall: fila/columna del nodo intermedio k */
+        #trace-table td.fk,
+        #trace-table th.fk {
+            background: var(--amber-bg)
+        }
+
         .it-label {
             text-align: left;
             white-space: nowrap;
@@ -797,6 +803,242 @@
                 transform: translateY(-10px)
             }
         }
+
+        /* ---- botón de ayuda + guía de bienvenida ---- */
+        #help-btn {
+            border-color: var(--accent);
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        #help-btn:hover {
+            background: #fff4ec;
+            border-color: var(--accent);
+        }
+
+        .modal.help {
+            width: min(580px, 92vw);
+            max-height: 88vh;
+            overflow: auto;
+            padding: 22px 24px;
+            text-align: left;
+        }
+
+        .modal.help h4 {
+            font-size: 19px;
+            margin-bottom: 2px;
+        }
+
+        .help-sub {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 0 0 16px;
+        }
+
+        .help-steps {
+            list-style: none;
+            margin: 0 0 14px;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .help-steps li {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .help-steps .num {
+            flex: 0 0 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #fff;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .help-steps .txt {
+            font-size: 13.5px;
+            line-height: 1.45;
+            color: var(--muted);
+            padding-top: 3px;
+        }
+
+        .help-steps .txt b {
+            color: var(--ink);
+        }
+
+        .help-tip {
+            background: var(--amber-bg);
+            border: 1px solid var(--amber);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 12.5px;
+            color: #6b5300;
+            margin: 0 0 14px;
+        }
+
+        .help-more {
+            font-size: 12.5px;
+            color: var(--muted);
+            line-height: 1.5;
+            margin: 0 0 18px;
+        }
+
+        .help-more b {
+            color: var(--ink);
+        }
+
+        .help-foot {
+            font-size: 11.5px;
+            color: var(--muted);
+            margin: 12px 0 0;
+            text-align: center;
+        }
+        /* ---- comparación Dijkstra vs Floyd (modal en la misma página) ---- */
+        .modal.cmp {
+            width: min(1000px, 95vw);
+            max-height: 92vh;
+            overflow: auto;
+            text-align: left;
+            padding: 18px 20px;
+        }
+
+        .cmp-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 10px;
+        }
+
+        .cmp-top h4 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .cmp-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .cmp-controls .lbl {
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .cmp-verdict {
+            border-radius: 10px;
+            padding: 10px 13px;
+            font-size: 13px;
+            line-height: 1.45;
+            margin-bottom: 12px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+        }
+
+        .cmp-verdict.diff {
+            background: #ffe3e3;
+            border-color: var(--danger);
+            color: #8a1f1f
+        }
+
+        .cmp-verdict.same {
+            background: #ebfbee;
+            border-color: var(--ok);
+            color: #1c5a2a
+        }
+
+        .cmp-verdict.warn {
+            background: var(--amber-bg);
+            border-color: var(--amber);
+            color: #6b5300
+        }
+
+        .cmp-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width:720px) {
+            .cmp-grid {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .cmp-pane {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--canvas);
+        }
+
+        .cmp-pane.dj {
+            border-top: 3px solid var(--accent)
+        }
+
+        .cmp-pane.fw {
+            border-top: 3px solid var(--ok)
+        }
+
+        .cmp-h {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--line-soft);
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .cmp-h .dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+        }
+
+        .cmp-h .meta {
+            margin-left: auto;
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .cmp-cv {
+            display: block;
+            width: 100%;
+            height: 300px;
+        }
+
+        #cmp-table tr.diff td {
+            background: #ffe3e3
+        }
+
+        #cmp-table td.estado-diff {
+            color: var(--danger);
+            font-weight: 700
+        }
+
+        #cmp-table td.estado-ok {
+            color: var(--ok);
+            font-weight: 700
+        }
     </style>
 </head>
 
@@ -827,6 +1069,13 @@
                 </select>
             </div>
             <div class="group">
+                <span class="lbl">Método</span>
+                <select id="method" title="Algoritmo para encontrar la ruta más corta">
+                    <option value="dijkstra">Dijkstra</option>
+                    <option value="floyd">Floyd-Warshall</option>
+                </select>
+            </div>
+            <div class="group">
                 <span class="lbl">Origen</span>
                 <select id="source" aria-label="Nodo de origen"></select>
             </div>
@@ -843,6 +1092,10 @@
                     title="Ruta de menor costo que pasa por TODOS los nodos, del Origen al Destino">🧭 Pasar por
                     todos</button>
             </div>
+            <div class="group">
+                <button class="btn" id="help-btn" title="Guía rápida: cómo usar el simulador">❓ ¿Cómo usar?</button>
+                <button class="btn" id="cmp-btn" title="Comparar Dijkstra vs Floyd-Warshall lado a lado">⚖ Comparar</button>
+            </div>
             <div class="group" style="margin-left:auto">
                 <span class="lbl">Ejemplos</span>
                 <select id="example-sel" title="Cargar un grafo de ejemplo">
@@ -852,6 +1105,7 @@
                     <option value="rejilla">Rejilla 4×3 · 12 nodos</option>
                     <option value="ciudad">Red urbana · 11 nodos</option>
                     <option value="malla">Malla circular · 9 nodos</option>
+                    <option value="comparacion">⚖ Comparación DJ vs FW · 5 nodos</option>
                 </select>
                 <button class="btn ghost" id="random" title="Generar un grafo conexo al azar">🎲 Aleatorio</button>
                 <button class="btn ghost" id="clear">Limpiar</button>
@@ -957,6 +1211,79 @@
     <!-- notificaciones -->
     <div class="toast-wrap" id="toast-wrap" aria-live="assertive"></div>
 
+    <!-- guía de bienvenida / ayuda -->
+    <div class="overlay" id="help-overlay">
+        <div class="modal help" role="dialog" aria-labelledby="help-title">
+            <h4 id="help-title">👋 ¡Bienvenido al Simulador de Dijkstra!</h4>
+            <p class="help-sub">Sirve para encontrar el <b>camino más corto</b> entre dos puntos. Seguí estos 4 pasos:</p>
+            <ol class="help-steps">
+                <li>
+                    <span class="num">1</span>
+                    <span class="txt">Con el modo <b>➕ Nodo</b> activo, hacé <b>clic en el área blanca</b> para colocar tus
+                        puntos (ciudades, lugares, etc.).</span>
+                </li>
+                <li>
+                    <span class="num">2</span>
+                    <span class="txt">Tocá <b>→ Arista</b>, hacé clic en un nodo y después en otro. Escribí el
+                        <b>peso</b> (la distancia o el costo) y guardá.</span>
+                </li>
+                <li>
+                    <span class="num">3</span>
+                    <span class="txt">Arriba, elegí el <b>Origen</b> (desde dónde salís) y el <b>Destino</b> (a dónde
+                        querés llegar).</span>
+                </li>
+                <li>
+                    <span class="num">4</span>
+                    <span class="txt">Elegí el <b>Método</b> (Dijkstra o Floyd-Warshall) y pulsá <b>▶ Ejecutar</b>: se
+                        resalta el camino más corto. Si no existe camino, te avisamos en pantalla.</span>
+                </li>
+            </ol>
+            <p class="help-tip">💡 ¿No querés empezar de cero? Cargá un grafo de ejemplo y probá enseguida con el botón
+                de abajo.</p>
+            <p class="help-more"><b>¿Qué método elegir?</b> Los dos dan el mismo camino más corto. <b>Dijkstra</b> parte
+                del origen y avanza al vecino más barato; <b>Floyd-Warshall</b> arma una tabla de distancias entre todos
+                los nodos paso a paso. Además: <b>🔀 Todos los caminos</b> lista todas las rutas del Origen al Destino
+                (el más corto en verde), y <b>🧭 Pasar por todos</b> arma la ruta que visita todos los nodos.</p>
+            <div class="row">
+                <button class="btn ghost" id="help-example">📊 Cargar un ejemplo</button>
+                <button class="btn primary" id="help-ok">¡Entendido! Empezar</button>
+            </div>
+            <p class="help-foot">Podés reabrir esta guía cuando quieras con el botón <b>❓ ¿Cómo usar?</b></p>
+        </div>
+    </div>
+
+    <!-- comparación Dijkstra vs Floyd-Warshall (en la misma página) -->
+    <div class="overlay" id="cmp-overlay">
+        <div class="modal cmp" role="dialog" aria-labelledby="cmp-title">
+            <div class="cmp-top">
+                <h4 id="cmp-title">⚖ Dijkstra vs Floyd-Warshall · lado a lado</h4>
+                <button class="btn ghost" id="cmp-close">✕ Cerrar</button>
+            </div>
+            <div class="cmp-controls">
+                <span class="lbl">Origen</span>
+                <select id="cmp-source" aria-label="Nodo de origen para comparar"></select>
+                <button class="btn ghost" id="cmp-load-ej"
+                    title="Cargar el grafo de ejemplo que evidencia la diferencia">⚖ Usar grafo de ejemplo</button>
+            </div>
+            <div class="cmp-verdict" id="cmp-verdict"></div>
+            <div class="cmp-grid">
+                <div class="cmp-pane dj">
+                    <div class="cmp-h"><span class="dot" style="background:var(--accent)"></span> Dijkstra <span
+                            class="meta">voraz · O(n²)</span></div>
+                    <svg class="cmp-cv" id="cmp-cv-dj" xmlns="http://www.w3.org/2000/svg"></svg>
+                </div>
+                <div class="cmp-pane fw">
+                    <div class="cmp-h"><span class="dot" style="background:var(--ok)"></span> Floyd-Warshall <span
+                            class="meta">prog. dinámica · O(n³)</span></div>
+                    <svg class="cmp-cv" id="cmp-cv-fw" xmlns="http://www.w3.org/2000/svg"></svg>
+                </div>
+            </div>
+            <div style="overflow:auto">
+                <table id="cmp-table"></table>
+            </div>
+        </div>
+    </div>
+
     <!-- modal de peso -->
     <div class="overlay" id="overlay">
         <div class="modal">
@@ -983,6 +1310,7 @@
             let edges = [];           // {id,from,to,w}
             let nodeSeq = 1, edgeSeq = 1;
             let mode = "node";
+            let method = "dijkstra";  // algoritmo de ruta más corta: "dijkstra" | "floyd"
             let directed = true;      // grafo dirigido (true) o no dirigido (false)
             let pendingFrom = null;   // id de nodo origen al crear arista
             let sourceId = null;
@@ -1109,6 +1437,17 @@
             destSel.addEventListener("change", () => { destId = Number(destSel.value); clearRun(); render(); });
             const typeSel = document.getElementById("graph-type");
             typeSel.addEventListener("change", () => { pushUndo(); directed = typeSel.value === "directed"; clearRun(); render(); });
+            const methodSel = document.getElementById("method");
+            const runBtn = document.getElementById("run");
+            function updateRunLabel() {
+                runBtn.textContent = method === "floyd" ? "▶ Ejecutar Floyd-Warshall" : "▶ Ejecutar Dijkstra";
+            }
+            // Esta página es la de Dijkstra. Elegir "Floyd-Warshall" abre la página dedicada.
+            methodSel.addEventListener("change", () => {
+                if (methodSel.value === "floyd") { saveState(); window.location.href = "floyd.html"; return; }
+                method = "dijkstra"; clearRun(); updateRunLabel(); render();
+            });
+            updateRunLabel();
 
             // ---------- geometría de aristas ----------
             function edgeGeom(e) {
@@ -1188,6 +1527,7 @@
                 if (steps) {
                     if (steps.mode === "route") applyRouteVisual(stepIdx);
                     else if (steps.mode === "allpaths") applyAllPathsVisual(steps.activePath);
+                    else if (steps.mode === "floyd") applyStepVisual(steps.finalSnap);
                     else applyStepVisual(steps[stepIdx]);
                 }
                 renderMatrix();
@@ -1261,7 +1601,26 @@
             }
 
             function execute() {
+                if (method === "floyd") { executeFloyd(); return; }
                 if (nodes.length < 1) { hint.textContent = "Agregá al menos un nodo primero."; return; }
+
+                // Dijkstra NO admite pesos negativos. Si el grafo trae aristas negativas
+                // (p. ej. arrastradas desde Floyd-Warshall o importadas), el resultado sería
+                // incorrecto: se bloquea la ejecución y se sugiere el método adecuado.
+                const neg = edges.filter(e => e.w < 0);
+                if (neg.length) {
+                    const lista = neg.slice(0, 4).map(e => `${label(e.from)}→${label(e.to)} (${e.w})`).join(", ");
+                    const msg = `Dijkstra no admite pesos negativos. Aristas: ${lista}${neg.length > 4 ? "…" : ""}. Cambiá a «Floyd-Warshall» en el menú Método.`;
+                    clearRun();
+                    const te = document.getElementById("trace-empty");
+                    te.style.display = "block"; te.textContent = msg;
+                    document.getElementById("trace-content").style.display = "none";
+                    setTab("trace"); render();
+                    hint.textContent = "Dijkstra requiere pesos ≥ 0. Usá Floyd-Warshall para pesos negativos.";
+                    showToast(msg, "error");
+                    return;
+                }
+
                 pinnedNode = null;
                 const res = runDijkstra();
 
@@ -1318,6 +1677,130 @@
                 if (tableWrap) tableWrap.style.display = show ? "" : "none";
                 if (player) player.style.display = show ? "" : "none";
                 if (stepinfo) stepinfo.style.display = show ? "" : "none";
+            }
+
+            // ---------- algoritmo de Floyd-Warshall (todos los pares) ----------
+            // Programación dinámica: para cada nodo intermedio k, D[i][j] = min(D[i][j], D[i][k] + D[k][j]).
+            // Guardamos una "foto" (snapshot) de la matriz D tras considerar cada k, para animarla.
+            function runFloyd() {
+                const order = nodes.map(n => n.id);
+                const n = order.length;
+                const INF = Infinity;
+                // matriz de distancias y matriz "next" para reconstruir caminos
+                const D = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => i === j ? 0 : INF));
+                const nxt = Array.from({ length: n }, () => Array(n).fill(null));
+                edges.forEach(e => {
+                    const fi = order.indexOf(e.from), ti = order.indexOf(e.to);
+                    if (fi < 0 || ti < 0) return;
+                    if (e.w < D[fi][ti]) { D[fi][ti] = e.w; nxt[fi][ti] = ti; }
+                    if (!directed && e.w < D[ti][fi]) { D[ti][fi] = e.w; nxt[ti][fi] = fi; }
+                });
+                const snaps = [];
+                const snap = (k, changed, note) => snaps.push({ D: D.map(r => r.slice()), k, changed: changed.slice(), note });
+                snap(-1, [], "Inicialización: distancias directas entre nodos (∞ cuando no hay arco).");
+                for (let k = 0; k < n; k++) {
+                    const changed = [];
+                    for (let i = 0; i < n; i++) {
+                        if (D[i][k] === INF) continue;
+                        for (let j = 0; j < n; j++) {
+                            if (D[k][j] === INF) continue;
+                            if (D[i][k] + D[k][j] < D[i][j]) {
+                                D[i][j] = D[i][k] + D[k][j];
+                                nxt[i][j] = nxt[i][k];
+                                changed.push([i, j]);
+                            }
+                        }
+                    }
+                    snap(k, changed, `Paso ${k + 1}: se permite pasar por el Nodo ${k + 1} como intermedio. ${changed.length} distancia(s) mejoraron.`);
+                }
+                return { order, D, nxt, snaps };
+            }
+
+            function executeFloyd() {
+                if (nodes.length < 1) { hint.textContent = "Agregá al menos un nodo primero."; return; }
+                pinnedNode = null;
+                const res = runFloyd();
+                const order = res.order, n = order.length;
+                const s = order.indexOf(sourceId);
+                if (s < 0) { hint.textContent = "Elegí un Origen válido."; return; }
+
+                // ¿ciclo de peso negativo? (D[i][i] < 0). No debería ocurrir con pesos ≥ 0.
+                let negCycle = false;
+                for (let i = 0; i < n; i++) if (res.D[i][i] < 0) negCycle = true;
+
+                // resultado de un solo origen, derivado de la matriz: distancias y predecesores
+                const dist = res.D[s].slice();
+                const prev = Array(n).fill(null);
+                for (let j = 0; j < n; j++) {
+                    if (j === s || dist[j] === Infinity || res.nxt[s][j] === null) continue;
+                    let u = s, guard = 0;
+                    while (u !== j && guard++ < n + 1) {
+                        const v = res.nxt[u][j];
+                        if (v === null) break;
+                        prev[v] = u; u = v;
+                    }
+                }
+                const visited = dist.map(d => d !== Infinity);
+
+                // Si hay Destino y NO es alcanzable: mostrar solo el aviso (igual que Dijkstra).
+                const hasDest = (destId != null && destId !== sourceId);
+                const di = hasDest ? order.indexOf(destId) : -1;
+                if (hasDest && di >= 0 && dist[di] === Infinity) {
+                    const msg = `No hay camino del Nodo ${label(sourceId)} al Nodo ${label(destId)}.`;
+                    clearRun();
+                    const te = document.getElementById("trace-empty");
+                    te.style.display = "block"; te.textContent = msg;
+                    document.getElementById("trace-content").style.display = "none";
+                    setTab("trace"); render();
+                    hint.textContent = msg; showToast(msg, "error");
+                    return;
+                }
+
+                steps = res.snaps;
+                steps.mode = "floyd";
+                steps.order = order;
+                steps.dist = dist; steps.prev = prev; steps.nxt = res.nxt;
+                steps.finalSnap = { dist, visited, prev, relaxed: [], marked: null };
+                stepIdx = steps.length - 1; // mostrar la matriz final
+
+                document.getElementById("trace-empty").style.display = "none";
+                document.getElementById("trace-content").style.display = "block";
+                document.getElementById("trace-title").textContent = "Floyd-Warshall · matriz de distancias D⁽ᵏ⁾";
+                showPlayerUI(true);
+                buildFloydTable();
+                buildPaths();          // reutiliza la vista de caminos desde el origen
+                setTab("trace");
+                render();
+                updatePlayerButtons();
+                hint.textContent = "Floyd-Warshall: el lienzo muestra el resultado desde el origen. Pasá el mouse por un nodo para ver su camino.";
+                if (negCycle) showToast("El grafo tiene un ciclo de peso negativo: las distancias no están bien definidas.", "error");
+                if (hasDest && di >= 0) {
+                    pinnedNode = destId; highlightPathTo(destId);
+                    showToast(`Floyd-Warshall · Camino del Nodo ${label(sourceId)} al Nodo ${label(destId)} · costo ${dist[di]}.`, "success");
+                }
+            }
+
+            // tabla de la matriz de distancias en el paso actual (resalta fila/columna k y celdas mejoradas)
+            function buildFloydTable() {
+                const snap = steps[stepIdx];
+                const order = steps.order, n = order.length;
+                const k = snap.k;
+                const kLabel = k < 0 ? "inicial" : "k = N" + (k + 1);
+                let html = `<thead><tr><th class='it-label'>D (${kLabel})</th>`;
+                for (let j = 0; j < n; j++) html += `<th class="${k === j ? "fk" : ""}">N${j + 1}</th>`;
+                html += "</tr></thead><tbody>";
+                const changed = new Set(snap.changed.map(c => c[0] + "-" + c[1]));
+                for (let i = 0; i < n; i++) {
+                    html += `<tr><th class="it-label ${k === i ? "fk" : ""}">N${i + 1}</th>`;
+                    for (let j = 0; j < n; j++) {
+                        const v = snap.D[i][j];
+                        const cls = changed.has(i + "-" + j) ? "marked" : ((k === i || k === j) ? "fk" : "");
+                        html += `<td class="${cls}">${v === Infinity ? "∞" : v}</td>`;
+                    }
+                    html += "</tr>";
+                }
+                html += "</tbody>";
+                document.getElementById("trace-table").innerHTML = html;
             }
 
             // ---------- "Todos los caminos": enumerar todos los caminos simples Origen → Destino ----------
@@ -1717,9 +2200,10 @@
 
             // ---------- camino mínimo hacia un nodo (hover) ----------
             function highlightPathTo(id) {
-                if (!steps || steps.mode) return; // solo en modo Dijkstra (sin "route"/"allpaths")
+                if (!steps || steps.mode === "route" || steps.mode === "allpaths") return; // sirve para Dijkstra y Floyd
                 const order = steps.order, dist = steps.dist, prev = steps.prev;
-                applyStepVisual(steps[steps.length - 1], false); // base: distancias finales, sin el árbol verde
+                const base = steps.mode === "floyd" ? steps.finalSnap : steps[steps.length - 1];
+                applyStepVisual(base, false); // base: distancias finales, sin el árbol verde
                 const i = order.indexOf(id);
                 if (i < 0) return;
                 if (dist[i] === Infinity) {
@@ -1739,6 +2223,11 @@
             function applyAll() {
                 if (steps && steps.mode === "route") applyRouteVisual(stepIdx);
                 else if (steps && steps.mode === "allpaths") applyAllPathsVisual(steps.activePath);
+                else if (steps && steps.mode === "floyd") {
+                    // Floyd: el reproductor avanza la MATRIZ; el lienzo conserva el resultado del origen.
+                    buildFloydTable();
+                    if (pinnedNode != null) highlightPathTo(pinnedNode); else applyStepVisual(steps.finalSnap);
+                }
                 else applyStepVisual(steps[stepIdx]);
                 highlightRow(); updateStepInfo(); updatePlayerButtons();
             }
@@ -1827,7 +2316,7 @@
                 // lienzo vacío
                 if (mode === "node") { pushUndo(); addNode(pt.x, pt.y); }
                 if (mode === "edge" && pendingFrom != null) { pendingFrom = null; render(); }
-                if (mode === "move" && pinnedNode != null) { pinnedNode = null; if (steps) applyStepVisual(steps[stepIdx]); hint.textContent = hints[mode]; }
+                if (mode === "move" && pinnedNode != null) { pinnedNode = null; if (steps) applyStepVisual(steps.mode === "floyd" ? steps.finalSnap : steps[stepIdx]); hint.textContent = hints[mode]; }
             });
 
             svg.addEventListener("pointermove", e => {
@@ -1856,7 +2345,7 @@
             // ---------- hover: resaltar el camino mínimo hacia un nodo ----------
             let hoverNode = null;
             svg.addEventListener("mouseover", e => {
-                if (!steps || steps.mode || dragId != null) return;
+                if (!steps || steps.mode === "route" || steps.mode === "allpaths" || dragId != null) return;
                 const g = e.target.closest && e.target.closest(".node");
                 if (!g) return;
                 const id = Number(g.dataset.node);
@@ -1865,14 +2354,14 @@
                 highlightPathTo(id);
             });
             svg.addEventListener("mouseout", e => {
-                if (!steps || steps.mode) return;
+                if (!steps || steps.mode === "route" || steps.mode === "allpaths") return;
                 const g = e.target.closest && e.target.closest(".node");
                 if (!g) return;
                 const rel = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest(".node") : null;
                 if (rel === g) return; // sigue dentro del mismo nodo
                 hoverNode = null;
                 if (pinnedNode != null) { highlightPathTo(pinnedNode); }
-                else { applyStepVisual(steps[stepIdx]); hint.textContent = hints[mode]; }
+                else { applyStepVisual(steps.mode === "floyd" ? steps.finalSnap : steps[stepIdx]); hint.textContent = hints[mode]; }
             });
 
             // ---------- teclado sobre nodos (accesibilidad) ----------
@@ -1943,6 +2432,122 @@
             wInput.addEventListener("keydown", e => { if (e.key === "Enter") confirmModal(); if (e.key === "Escape") closeModal(); });
             overlay.addEventListener("click", e => { if (e.target === overlay) closeModal(); });
 
+            // ---------- guía de bienvenida / ayuda ----------
+            const HELP_KEY = "dijkstra-help-seen-v1";
+            function openHelp() { document.getElementById("help-overlay").classList.add("show"); }
+            function closeHelp() {
+                document.getElementById("help-overlay").classList.remove("show");
+                try { localStorage.setItem(HELP_KEY, "1"); } catch (_) { }
+            }
+            document.getElementById("help-btn").addEventListener("click", openHelp);
+            document.getElementById("help-ok").addEventListener("click", closeHelp);
+            document.getElementById("help-example").addEventListener("click", () => {
+                pushUndo(); loadGraph(EXAMPLES.figura1); closeHelp();
+            });
+            document.getElementById("help-overlay").addEventListener("click", e => {
+                if (e.target.id === "help-overlay") closeHelp();
+            });
+
+            // ---------- comparación Dijkstra vs Floyd-Warshall (en la misma página) ----------
+            let cmpSourceId = null;
+            function cmpDijkstra(order, s) {
+                const n = order.length, adj = order.map(() => []);
+                edges.forEach(e => { const fi = order.indexOf(e.from), ti = order.indexOf(e.to); if (fi < 0 || ti < 0) return; adj[fi].push({ to: ti, w: e.w }); if (!directed) adj[ti].push({ to: fi, w: e.w }); });
+                const dist = Array(n).fill(Infinity), prev = Array(n).fill(null), vis = Array(n).fill(false); dist[s] = 0;
+                for (let it = 0; it < n; it++) {
+                    let u = -1, best = Infinity;
+                    for (let i = 0; i < n; i++) if (!vis[i] && dist[i] < best) { best = dist[i]; u = i; }
+                    if (u === -1) break; vis[u] = true;
+                    adj[u].forEach(({ to, w }) => { if (!vis[to] && dist[u] + w < dist[to]) { dist[to] = dist[u] + w; prev[to] = u; } });
+                }
+                return { dist, prev };
+            }
+            function cmpFloyd(order, s) {
+                const n = order.length, INF = Infinity;
+                const D = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => i === j ? 0 : INF));
+                const nx = Array.from({ length: n }, () => Array(n).fill(null));
+                edges.forEach(e => { const fi = order.indexOf(e.from), ti = order.indexOf(e.to); if (fi < 0 || ti < 0) return; if (e.w < D[fi][ti]) { D[fi][ti] = e.w; nx[fi][ti] = ti; } if (!directed && e.w < D[ti][fi]) { D[ti][fi] = e.w; nx[ti][fi] = fi; } });
+                for (let k = 0; k < n; k++) for (let i = 0; i < n; i++) { if (D[i][k] === INF) continue; for (let j = 0; j < n; j++) { if (D[k][j] === INF) continue; if (D[i][k] + D[k][j] < D[i][j]) { D[i][j] = D[i][k] + D[k][j]; nx[i][j] = nx[i][k]; } } }
+                let negCycle = false; for (let i = 0; i < n; i++) if (D[i][i] < 0) negCycle = true;
+                const dist = D[s].slice(), prev = Array(n).fill(null);
+                for (let j = 0; j < n; j++) { if (j === s || dist[j] === INF || nx[s][j] === null) continue; let u = s, g = 0; while (u !== j && g++ < n + 1) { const v = nx[u][j]; if (v === null) break; prev[v] = u; u = v; } }
+                return { dist, prev, negCycle };
+            }
+            function cmpRenderPane(svgEl, result, color, arrowId, diffSet, s) {
+                while (svgEl.firstChild) svgEl.removeChild(svgEl.firstChild);
+                if (!nodes.length) return;
+                const xs = nodes.map(n => n.x), ys = nodes.map(n => n.y), pad = R + 28;
+                const minX = Math.min(...xs) - pad, minY = Math.min(...ys) - pad;
+                const w = (Math.max(...xs) - Math.min(...xs)) + 2 * pad, h = (Math.max(...ys) - Math.min(...ys)) + 2 * pad;
+                svgEl.setAttribute("viewBox", `${minX} ${minY} ${w} ${h}`);
+                svgEl.setAttribute("preserveAspectRatio", "xMidYMid meet");
+                const order = nodes.map(n => n.id);
+                const treeSet = new Set(); result.prev.forEach((p, i) => { if (p !== null && p !== undefined) treeSet.add(order[p] + "|" + order[i]); });
+                edges.forEach(e => {
+                    const g = edgeGeom(e);
+                    const isTree = treeSet.has(e.from + "|" + e.to) || (!directed && treeSet.has(e.to + "|" + e.from));
+                    const line = document.createElementNS(NS, "path");
+                    line.setAttribute("class", "edge-line"); line.setAttribute("d", g.d);
+                    if (isTree) { line.style.stroke = color; line.style.strokeWidth = "3.4"; }
+                    line.setAttribute("marker-end", directed ? (isTree ? `url(#${arrowId})` : "url(#arrow)") : "none");
+                    svgEl.appendChild(line);
+                    const wTxt = String(e.w), bw = wTxt.length * 7 + 8;
+                    const bg = document.createElementNS(NS, "rect"); bg.setAttribute("class", "edge-w-bg");
+                    bg.setAttribute("x", g.mx - bw / 2); bg.setAttribute("y", g.my - 9); bg.setAttribute("width", bw); bg.setAttribute("height", 16); bg.setAttribute("rx", 4);
+                    svgEl.appendChild(bg);
+                    const t = document.createElementNS(NS, "text"); t.setAttribute("class", "edge-w"); t.setAttribute("x", g.mx); t.setAttribute("y", g.my + 3); t.setAttribute("text-anchor", "middle"); t.textContent = wTxt;
+                    svgEl.appendChild(t);
+                });
+                nodes.forEach((n, i) => {
+                    const dval = result.dist[i], isDiff = diffSet.has(i), isSrc = i === s;
+                    const g = document.createElementNS(NS, "g"); g.setAttribute("class", "node"); g.setAttribute("transform", `translate(${n.x},${n.y})`);
+                    const c = document.createElementNS(NS, "circle"); c.setAttribute("r", R);
+                    if (isSrc) { c.style.stroke = "#f76707"; c.style.strokeWidth = "3.6"; }
+                    if (isDiff) { c.style.stroke = "#e03131"; c.style.strokeWidth = "3.6"; c.style.fill = "#ffe3e3"; }
+                    g.appendChild(c);
+                    const t = document.createElementNS(NS, "text"); t.setAttribute("text-anchor", "middle"); t.setAttribute("dy", "5"); t.textContent = i + 1; g.appendChild(t);
+                    const txt = fmt(dval), bw = txt.length * 7 + 12;
+                    const badge = document.createElementNS(NS, "g"); badge.setAttribute("class", "dist-badge"); badge.setAttribute("transform", `translate(0,${-R - 15})`);
+                    const rect = document.createElementNS(NS, "rect"); rect.setAttribute("x", -bw / 2); rect.setAttribute("y", -8); rect.setAttribute("width", bw); rect.setAttribute("height", 16); rect.setAttribute("rx", 8);
+                    if (isDiff) rect.style.stroke = "#e03131";
+                    badge.appendChild(rect);
+                    const bt = document.createElementNS(NS, "text"); bt.setAttribute("text-anchor", "middle"); bt.setAttribute("y", 4); if (isDiff) bt.style.fill = "#e03131"; bt.textContent = txt; badge.appendChild(bt);
+                    g.appendChild(badge); svgEl.appendChild(g);
+                });
+            }
+            function cmpRefreshSource() {
+                const sel = document.getElementById("cmp-source"); sel.innerHTML = "";
+                nodes.forEach(n => { const o = document.createElement("option"); o.value = n.id; o.textContent = "Nodo " + label(n.id); sel.appendChild(o); });
+                if (cmpSourceId == null || !nodes.some(n => n.id === cmpSourceId)) cmpSourceId = (sourceId != null ? sourceId : (nodes[0] && nodes[0].id));
+                sel.value = cmpSourceId;
+            }
+            function cmpRun() {
+                const verd = document.getElementById("cmp-verdict"), tEl = document.getElementById("cmp-table");
+                if (nodes.length < 1) { verd.className = "cmp-verdict warn"; verd.textContent = "Agregá nodos y aristas para comparar."; document.getElementById("cmp-cv-dj").innerHTML = ""; document.getElementById("cmp-cv-fw").innerHTML = ""; tEl.innerHTML = ""; return; }
+                const order = nodes.map(n => n.id);
+                if (cmpSourceId == null || !nodes.some(n => n.id === cmpSourceId)) cmpSourceId = (sourceId != null ? sourceId : order[0]);
+                const s = order.indexOf(cmpSourceId);
+                const dj = cmpDijkstra(order, s), fw = cmpFloyd(order, s);
+                const diffSet = new Set();
+                order.forEach((id, i) => { if (i !== s) { const a = dj.dist[i], b = fw.dist[i]; const eq = (a === Infinity && b === Infinity) || a === b; if (!eq) diffSet.add(i); } });
+                const hasNeg = edges.some(e => e.w < 0);
+                cmpRenderPane(document.getElementById("cmp-cv-dj"), dj, "#f76707", "arrow-path", diffSet, s);
+                cmpRenderPane(document.getElementById("cmp-cv-fw"), fw, "#2f9e44", "arrow-tree", diffSet, s);
+                let html = "<thead><tr><th>Nodo</th><th>Dijkstra</th><th>Floyd-W.</th><th>Estado</th></tr></thead><tbody>";
+                order.forEach((id, i) => { const diff = diffSet.has(i); html += `<tr class="${diff ? "diff" : ""}"><td>Nodo ${i + 1}${i === s ? " ◆" : ""}</td><td>${fmt(dj.dist[i])}</td><td>${fmt(fw.dist[i])}</td><td class="${i === s ? "" : (diff ? "estado-diff" : "estado-ok")}">${i === s ? "—" : (diff ? "✗ difiere" : "✓ igual")}</td></tr>`; });
+                html += "</tbody>"; tEl.innerHTML = html;
+                if (fw.negCycle) { verd.className = "cmp-verdict warn"; verd.innerHTML = "⚠ <b>Ciclo de peso negativo:</b> las distancias mínimas no están bien definidas en este grafo."; }
+                else if (diffSet.size > 0) { verd.className = "cmp-verdict diff"; verd.innerHTML = `❌ <b>Difieren en ${diffSet.size} nodo(s).</b> El grafo tiene pesos negativos, así que <b>Dijkstra se equivoca</b> (cierra nodos antes de hallar una ruta negativa más barata). <b>Floyd-Warshall es el correcto.</b> → En este caso conviene Floyd-Warshall.`; }
+                else { verd.className = "cmp-verdict same"; verd.innerHTML = hasNeg ? "✔ <b>Ambos coinciden</b> en todos los nodos." : "✔ <b>Ambos coinciden</b> en todos los nodos. Con pesos ≥ 0 siempre dan igual → conviene <b>Dijkstra</b> por ser más rápido (O(n²) vs O(n³))."; }
+            }
+            function openCompare() { cmpSourceId = sourceId; cmpRefreshSource(); document.getElementById("cmp-overlay").classList.add("show"); cmpRun(); }
+            function closeCompare() { document.getElementById("cmp-overlay").classList.remove("show"); }
+            document.getElementById("cmp-btn").addEventListener("click", openCompare);
+            document.getElementById("cmp-close").addEventListener("click", closeCompare);
+            document.getElementById("cmp-source").addEventListener("change", e => { cmpSourceId = Number(e.target.value); cmpRun(); });
+            document.getElementById("cmp-load-ej").addEventListener("click", () => { pushUndo(); loadGraph(EXAMPLES.comparacion); cmpSourceId = sourceId; cmpRefreshSource(); cmpRun(); });
+            document.getElementById("cmp-overlay").addEventListener("click", e => { if (e.target.id === "cmp-overlay") closeCompare(); });
+
             // ---------- botones ----------
             document.getElementById("run").addEventListener("click", execute);
             document.getElementById("run-paths").addEventListener("click", executeAllPaths);
@@ -1965,6 +2570,14 @@
 
             // ---------- atajos de teclado ----------
             window.addEventListener("keydown", e => {
+                if (document.getElementById("help-overlay").classList.contains("show")) {
+                    if (e.key === "Escape") closeHelp();  // la guía se cierra con Esc
+                    return;
+                }
+                if (document.getElementById("cmp-overlay").classList.contains("show")) {
+                    if (e.key === "Escape") closeCompare();  // la comparación se cierra con Esc
+                    return;
+                }
                 if (overlay.classList.contains("show")) return;          // el modal maneja sus propias teclas
                 const tag = (e.target && e.target.tagName || "").toLowerCase();
                 if (tag === "input" || tag === "select" || tag === "textarea") return;
@@ -1991,6 +2604,15 @@
             // edges: [origen, destino, peso] con etiquetas 1-based
             // directed: tipo de grafo a aplicar · source: nodo de origen (1-based)
             const EXAMPLES = {
+                // Grafo para comparar Dijkstra vs Floyd-Warshall: el peso negativo 2→3 = -10
+                // hace que Dijkstra se equivoque (cierra el Nodo 3 temprano) y Floyd acierte.
+                comparacion: {
+                    name: "Comparación DJ vs FW", directed: true, source: 1,
+                    pos: [[0.17, 0.19], [0.17, 0.66], [0.58, 0.19], [0.58, 0.66], [0.88, 0.42]],
+                    edges: [
+                        [1, 2, 5], [1, 3, 2], [2, 3, -10], [3, 4, 1], [4, 5, 1], [1, 5, 100]
+                    ]
+                },
                 // Figura 1 de la guía (PDF del profesor)
                 figura1: {
                     name: "Figura 1 (guía)", directed: true, source: 1,
@@ -2124,10 +2746,10 @@
 
             // ---------- fijar camino (tap / teclado) ----------
             function togglePin(id) {
-                if (!steps || steps.mode) return;
+                if (!steps || steps.mode === "route" || steps.mode === "allpaths") return;
                 pinnedNode = (pinnedNode === id) ? null : id;
                 if (pinnedNode != null) { hoverNode = id; highlightPathTo(pinnedNode); }
-                else { applyStepVisual(steps[stepIdx]); hint.textContent = hints[mode]; }
+                else { applyStepVisual(steps.mode === "floyd" ? steps.finalSnap : steps[stepIdx]); hint.textContent = hints[mode]; }
             }
 
             // ---------- historial (deshacer · Ctrl+Z) ----------
@@ -2269,6 +2891,13 @@
                 refreshSource();
                 if (sourceId != null && byId(sourceId)) sourceSel.value = sourceId;
                 render();
+                // Aviso: si el grafo (traído de Floyd-Warshall o importado) tiene pesos negativos,
+                // Dijkstra no es aplicable. Se avisa al entrar para no confundir con resultados inválidos.
+                if (edges.some(e => e.w < 0)) {
+                    setTimeout(() => showToast("Este grafo tiene pesos negativos: Dijkstra no los admite. Usá «Floyd-Warshall» en el menú Método.", "error"), 400);
+                }
+                // Primera visita: mostrar la guía de bienvenida automáticamente.
+                try { if (!localStorage.getItem(HELP_KEY)) openHelp(); } catch (_) { }
             }
             // esperar a que el SVG tenga tamaño
             if (svg.clientWidth) init(); else requestAnimationFrame(init);

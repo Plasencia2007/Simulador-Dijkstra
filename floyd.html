@@ -1039,6 +1039,463 @@
             color: var(--ok);
             font-weight: 700
         }
+
+        .cmp-complexity {
+            margin: 10px 0 2px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--surface);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .cmp-complexity table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .cmp-complexity th,
+        .cmp-complexity td {
+            padding: 9px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--line-soft);
+        }
+
+        .cmp-complexity tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .cmp-complexity thead th {
+            background: var(--canvas);
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .cmp-complexity thead th:first-child {
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .cmp-complexity tbody th {
+            font-weight: 600;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .cmp-complexity td {
+            font-family: var(--mono);
+        }
+
+        .cmp-complexity .c-dj {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .cmp-complexity .c-fw {
+            color: var(--ok);
+            font-weight: 700;
+        }
+
+        .cmp-complexity .c-win {
+            font-family: var(--sans);
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .cmp-foot {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px 14px;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--line-soft);
+        }
+
+        .cmp-foot-lbl {
+            font-weight: 600;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .cmp-apply {
+            font-size: 16px;
+            font-weight: 700;
+            padding: 12px 26px;
+            border-radius: 12px;
+        }
+
+        .cmp-pathinfo {
+            margin: 10px 0 2px;
+            padding: 10px 14px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--surface);
+            box-shadow: var(--shadow-sm);
+            font-size: 13.5px;
+            line-height: 1.5;
+        }
+
+        .cmp-time {
+            margin: 12px 0 2px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--surface);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .cmp-time .time-cap {
+            padding: 10px 14px;
+            font-size: 13px;
+            line-height: 1.5;
+            border-bottom: 1px solid var(--line-soft);
+            background: var(--canvas);
+        }
+
+        .cmp-time .time-cap .k-dj {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .cmp-time .time-cap .k-fw {
+            color: var(--ok);
+            font-weight: 700;
+        }
+
+        .cmp-time .time-scroll {
+            overflow: auto;
+        }
+
+        .time-tb {
+            border-collapse: collapse;
+            width: 100%;
+            font-family: var(--mono);
+            font-size: 13px;
+        }
+
+        .time-tb th,
+        .time-tb td {
+            border: 1px solid var(--line-soft);
+            padding: 7px 11px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .time-tb thead th {
+            background: var(--canvas);
+            font-weight: 700;
+        }
+
+        .time-tb thead th.k-dj {
+            color: var(--accent);
+        }
+
+        .time-tb thead th.k-fw {
+            color: var(--ok);
+        }
+
+        .time-tb tbody th {
+            background: var(--canvas);
+            font-weight: 700;
+            text-align: left;
+        }
+
+        .time-tb tr.time-user th,
+        .time-tb tr.time-user td {
+            background: #fff4e6;
+            font-weight: 700;
+        }
+
+        .time-tb .t-time {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 400;
+        }
+
+        .time-punch {
+            padding: 11px 14px;
+            border-top: 1px solid var(--line-soft);
+            background: #fff9f0;
+            font-size: 13.5px;
+            line-height: 1.55;
+        }
+
+        .time-punch .k-dj {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .time-punch .k-fw {
+            color: var(--ok);
+            font-weight: 700;
+        }
+
+        .time-rows {
+            padding: 8px 12px 12px;
+        }
+
+        .time-blk {
+            padding: 9px 11px;
+            border-radius: 10px;
+            margin-bottom: 7px;
+            border: 1px solid var(--line-soft);
+        }
+
+        .time-blk.time-user {
+            background: #fff4e6;
+            border-color: var(--amber);
+        }
+
+        .time-blk .tb-n {
+            font-weight: 700;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .time-blk .tb-row {
+            display: grid;
+            grid-template-columns: 72px 1fr auto;
+            align-items: center;
+            gap: 9px;
+            margin: 4px 0;
+            font-size: 12.5px;
+        }
+
+        .time-blk .tb-lbl {
+            font-weight: 700;
+        }
+
+        .time-blk .tb-lbl.k-dj {
+            color: var(--accent);
+        }
+
+        .time-blk .tb-lbl.k-fw {
+            color: var(--ok);
+        }
+
+        .time-blk .tb-bar {
+            background: var(--line-soft);
+            border-radius: 7px;
+            height: 15px;
+            overflow: hidden;
+        }
+
+        .time-blk .tb-fill {
+            display: block;
+            height: 100%;
+            border-radius: 7px;
+        }
+
+        .time-blk .tb-fill.dj {
+            background: var(--accent);
+        }
+
+        .time-blk .tb-fill.fw {
+            background: var(--ok);
+        }
+
+        .time-blk .tb-word {
+            white-space: nowrap;
+            font-weight: 600;
+        }
+
+        .time-blk .tb-exact {
+            color: var(--muted);
+            font-weight: 400;
+            font-size: 11px;
+        }
+
+        .time-legend {
+            padding: 9px 14px;
+            border-top: 1px solid var(--line-soft);
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .cmp-anim-cap {
+            margin: 10px 0 2px;
+            padding: 11px 14px;
+            border: 2px solid var(--ok);
+            border-radius: 12px;
+            background: #ebfbee;
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--ink);
+        }
+
+        .cmp-anim-cap .k-dj {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .cmp-anim-cap .k-fw {
+            color: var(--ok);
+            font-weight: 700;
+        }
+
+        .cmp-math {
+            margin: 12px 0 2px;
+        }
+
+        .cmp-math .math-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        @media (max-width: 760px) {
+            .cmp-math .math-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .math-col {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--surface);
+        }
+
+        .math-h {
+            padding: 9px 13px;
+            font-weight: 700;
+            font-size: 14px;
+            border-bottom: 1px solid var(--line-soft);
+            background: var(--canvas);
+        }
+
+        .math-formula {
+            padding: 10px 13px;
+            font-family: var(--mono);
+            font-size: 13px;
+            line-height: 1.6;
+            background: #fff;
+            border-bottom: 1px solid var(--line-soft);
+        }
+
+        .math-formula .mf-note {
+            font-family: var(--sans);
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .math-scroll {
+            max-height: 340px;
+            overflow: auto;
+            padding: 8px 10px 12px;
+        }
+
+        .math-tb {
+            border-collapse: collapse;
+            font-family: var(--mono);
+            font-size: 12.5px;
+            margin-bottom: 6px;
+        }
+
+        .math-tb th,
+        .math-tb td {
+            border: 1px solid var(--line-soft);
+            padding: 5px 9px;
+            text-align: center;
+        }
+
+        .math-tb thead th {
+            background: var(--canvas);
+            font-weight: 700;
+        }
+
+        .math-tb td.mt-mark {
+            background: var(--indigo-bg);
+            font-weight: 700;
+        }
+
+        .math-tb.mini th,
+        .math-tb.mini td {
+            padding: 3px 7px;
+            font-size: 12px;
+        }
+
+        .math-mt-title {
+            font-family: var(--mono);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            margin: 8px 0 3px;
+        }
+
+        .cmp-demo {
+            margin: 12px 0 2px;
+            border: 2px solid var(--ok);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--surface);
+        }
+
+        .cmp-demo .demo-cap {
+            padding: 10px 14px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--ink);
+            background: #ebfbee;
+            border-bottom: 1px solid var(--line-soft);
+        }
+
+        .cmp-demo .demo-cap .k-dj {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .cmp-demo .demo-cap .k-fw {
+            color: var(--ok);
+            font-weight: 700;
+        }
+
+        .cmp-demo .demo-scroll {
+            overflow: auto;
+        }
+
+        .demo-mx {
+            border-collapse: collapse;
+            width: 100%;
+            font-family: var(--mono);
+            font-size: 13px;
+        }
+
+        .demo-mx th,
+        .demo-mx td {
+            border: 1px solid var(--line-soft);
+            padding: 7px 11px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .demo-mx thead th,
+        .demo-mx tbody th {
+            background: var(--canvas);
+            font-weight: 700;
+        }
+
+        .demo-mx thead th:first-child {
+            text-align: left;
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 11px;
+        }
+
+        .demo-mx tr.demo-row-dj th,
+        .demo-mx tr.demo-row-dj td {
+            background: #fff4e6;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .demo-mx td.demo-diag {
+            color: var(--muted);
+        }
     </style>
 </head>
 
@@ -1071,8 +1528,9 @@
             <div class="group">
                 <span class="lbl">Método</span>
                 <select id="method" title="Algoritmo para encontrar la ruta más corta">
+                    <option value="" disabled selected>Elegir método…</option>
                     <option value="dijkstra">Dijkstra</option>
-                    <option value="floyd" selected>Floyd-Warshall</option>
+                    <option value="floyd">Floyd-Warshall</option>
                 </select>
             </div>
             <div class="group">
@@ -1263,10 +1721,26 @@
             <div class="cmp-controls">
                 <span class="lbl">Origen</span>
                 <select id="cmp-source" aria-label="Nodo de origen para comparar"></select>
+                <span class="lbl">Destino</span>
+                <select id="cmp-dest" aria-label="Nodo de destino para resaltar el camino"></select>
                 <button class="btn ghost" id="cmp-load-ej"
                     title="Cargar el grafo de ejemplo que evidencia la diferencia">⚖ Usar grafo de ejemplo</button>
+                <button class="btn ghost" id="cmp-anim-btn"
+                    title="Animar en el grafo: Floyd recorre cada nodo como origen (todos a todos)">🎬 Animar: Floyd recorre cada origen</button>
+                <button class="btn ghost" id="cmp-demo-btn"
+                    title="Ver la matriz de todos los pares: Dijkstra calcula 1 fila, Floyd calcula toda la tabla">📊 Ver matriz (todos los pares)</button>
+                <button class="btn ghost" id="cmp-math-btn"
+                    title="Ver el proceso matemático paso a paso de ambos algoritmos">🧮 Proceso matemático (paso a paso)</button>
+                <button class="btn ghost" id="cmp-time-btn"
+                    title="Comparar operaciones vs tiempo estimado al crecer el número de nodos">⏱ Operaciones vs tiempo</button>
             </div>
             <div class="cmp-verdict" id="cmp-verdict"></div>
+            <div class="cmp-pathinfo" id="cmp-pathinfo" style="display:none"></div>
+            <div class="cmp-complexity" id="cmp-complexity"></div>
+            <div class="cmp-time" id="cmp-time" style="display:none"></div>
+            <div class="cmp-anim-cap" id="cmp-anim-cap" style="display:none"></div>
+            <div class="cmp-math" id="cmp-math" style="display:none"></div>
+            <div class="cmp-demo" id="cmp-demo" style="display:none"></div>
             <div class="cmp-grid">
                 <div class="cmp-pane dj">
                     <div class="cmp-h"><span class="dot" style="background:var(--accent)"></span> Dijkstra <span
@@ -1281,6 +1755,10 @@
             </div>
             <div style="overflow:auto">
                 <table id="cmp-table"></table>
+            </div>
+            <div class="cmp-foot" id="cmp-foot">
+                <span class="cmp-foot-lbl">Recomendado para este grafo:</span>
+                <button class="btn primary cmp-apply" id="cmp-apply"></button>
             </div>
         </div>
     </div>
@@ -1311,7 +1789,7 @@
             let edges = [];           // {id,from,to,w}
             let nodeSeq = 1, edgeSeq = 1;
             let mode = "node";
-            let method = "floyd";     // esta página es la de Floyd-Warshall
+            let method = "";          // "" = sin elegir (placeholder) | "dijkstra" | "floyd"
             let directed = true;      // grafo dirigido (true) o no dirigido (false)
             let pendingFrom = null;   // id de nodo origen al crear arista
             let sourceId = null;
@@ -1440,13 +1918,22 @@
             typeSel.addEventListener("change", () => { pushUndo(); directed = typeSel.value === "directed"; clearRun(); render(); });
             const methodSel = document.getElementById("method");
             const runBtn = document.getElementById("run");
+            const PAGE_METHOD = "floyd";             // algoritmo nativo de esta página
+            const CHOICE_KEY = "dj_method_chosen";   // recuerda la elección durante la sesión
+            // Si ya se eligió un método (en esta página o viniendo de la otra), se preselecciona;
+            // si es una visita nueva, queda el placeholder «Elegir método…».
+            try { if (sessionStorage.getItem(CHOICE_KEY) === PAGE_METHOD) method = PAGE_METHOD; } catch (_) { }
+            methodSel.value = method;
             function updateRunLabel() {
+                if (!method) { runBtn.textContent = "▶ Elegí un método"; runBtn.disabled = true; return; }
+                runBtn.disabled = false;
                 runBtn.textContent = method === "floyd" ? "▶ Ejecutar Floyd-Warshall" : "▶ Ejecutar Dijkstra";
             }
             // Esta página es la de Floyd-Warshall. Elegir "Dijkstra" vuelve a la página principal.
             methodSel.addEventListener("change", () => {
-                if (methodSel.value === "dijkstra") { saveState(); window.location.href = "index.html"; return; }
-                method = "floyd"; clearRun(); updateRunLabel(); render();
+                if (methodSel.value === "dijkstra") { try { sessionStorage.setItem(CHOICE_KEY, "dijkstra"); } catch (_) { } saveState(); window.location.href = "index.html"; return; }
+                if (methodSel.value !== "floyd") return;
+                method = "floyd"; try { sessionStorage.setItem(CHOICE_KEY, "floyd"); } catch (_) { } clearRun(); updateRunLabel(); render();
             });
             updateRunLabel();
 
@@ -1602,6 +2089,7 @@
             }
 
             function execute() {
+                if (!method) { hint.textContent = "Primero elegí un método arriba (Dijkstra o Floyd-Warshall)."; try { methodSel.focus(); } catch (_) { } return; }
                 if (method === "floyd") { executeFloyd(); return; }
                 if (nodes.length < 1) { hint.textContent = "Agregá al menos un nodo primero."; return; }
                 pinnedNode = null;
@@ -2460,6 +2948,10 @@
 
             // ---------- comparación Dijkstra vs Floyd-Warshall (en la misma página) ----------
             let cmpSourceId = null;
+            let cmpDestId = null;
+            let cmpRecommended = "dijkstra";
+            let cmpDemoData = null;
+            let cmpAnimTimer = null;
             function cmpDijkstra(order, s) {
                 const n = order.length, adj = order.map(() => []);
                 edges.forEach(e => { const fi = order.indexOf(e.from), ti = order.indexOf(e.to); if (fi < 0 || ti < 0) return; adj[fi].push({ to: ti, w: e.w }); if (!directed) adj[ti].push({ to: fi, w: e.w }); });
@@ -2481,9 +2973,9 @@
                 let negCycle = false; for (let i = 0; i < n; i++) if (D[i][i] < 0) negCycle = true;
                 const dist = D[s].slice(), prev = Array(n).fill(null);
                 for (let j = 0; j < n; j++) { if (j === s || dist[j] === INF || nx[s][j] === null) continue; let u = s, g = 0; while (u !== j && g++ < n + 1) { const v = nx[u][j]; if (v === null) break; prev[v] = u; u = v; } }
-                return { dist, prev, negCycle };
+                return { dist, prev, negCycle, D };
             }
-            function cmpRenderPane(svgEl, result, color, arrowId, diffSet, s) {
+            function cmpRenderPane(svgEl, result, color, arrowId, diffSet, s, dest) {
                 while (svgEl.firstChild) svgEl.removeChild(svgEl.firstChild);
                 if (!nodes.length) return;
                 const xs = nodes.map(n => n.x), ys = nodes.map(n => n.y), pad = R + 28;
@@ -2493,13 +2985,25 @@
                 svgEl.setAttribute("preserveAspectRatio", "xMidYMid meet");
                 const order = nodes.map(n => n.id);
                 const treeSet = new Set(); result.prev.forEach((p, i) => { if (p !== null && p !== undefined) treeSet.add(order[p] + "|" + order[i]); });
+                const hasDest = dest != null && dest >= 0 && dest !== s;
+                const pathSet = new Set();
+                if (hasDest && result.dist[dest] !== Infinity) {
+                    let cur = dest, guard = 0;
+                    while (cur !== s && cur != null && guard++ < order.length + 1) {
+                        const p = result.prev[cur]; if (p == null) { pathSet.clear(); break; }
+                        pathSet.add(order[p] + "|" + order[cur]); cur = p;
+                    }
+                }
                 edges.forEach(e => {
                     const g = edgeGeom(e);
                     const isTree = treeSet.has(e.from + "|" + e.to) || (!directed && treeSet.has(e.to + "|" + e.from));
+                    const isPath = pathSet.has(e.from + "|" + e.to) || (!directed && pathSet.has(e.to + "|" + e.from));
                     const line = document.createElementNS(NS, "path");
                     line.setAttribute("class", "edge-line"); line.setAttribute("d", g.d);
-                    if (isTree) { line.style.stroke = color; line.style.strokeWidth = "3.4"; }
-                    line.setAttribute("marker-end", directed ? (isTree ? `url(#${arrowId})` : "url(#arrow)") : "none");
+                    if (isPath) { line.style.stroke = color; line.style.strokeWidth = "6"; }
+                    else if (isTree && !hasDest) { line.style.stroke = color; line.style.strokeWidth = "3.4"; }
+                    const colored = isPath || (isTree && !hasDest);
+                    line.setAttribute("marker-end", directed ? (colored ? `url(#${arrowId})` : "url(#arrow)") : "none");
                     svgEl.appendChild(line);
                     const wTxt = String(e.w), bw = wTxt.length * 7 + 8;
                     const bg = document.createElementNS(NS, "rect"); bg.setAttribute("class", "edge-w-bg");
@@ -2509,10 +3013,11 @@
                     svgEl.appendChild(t);
                 });
                 nodes.forEach((n, i) => {
-                    const dval = result.dist[i], isDiff = diffSet.has(i), isSrc = i === s;
+                    const dval = result.dist[i], isDiff = diffSet.has(i), isSrc = i === s, isDest = (dest != null && dest >= 0 && i === dest && dest !== s);
                     const g = document.createElementNS(NS, "g"); g.setAttribute("class", "node"); g.setAttribute("transform", `translate(${n.x},${n.y})`);
                     const c = document.createElementNS(NS, "circle"); c.setAttribute("r", R);
                     if (isSrc) { c.style.stroke = "#f76707"; c.style.strokeWidth = "3.6"; }
+                    if (isDest) { c.style.stroke = color; c.style.strokeWidth = "4.4"; }
                     if (isDiff) { c.style.stroke = "#e03131"; c.style.strokeWidth = "3.6"; c.style.fill = "#ffe3e3"; }
                     g.appendChild(c);
                     const t = document.createElementNS(NS, "text"); t.setAttribute("text-anchor", "middle"); t.setAttribute("dy", "5"); t.textContent = i + 1; g.appendChild(t);
@@ -2530,10 +3035,14 @@
                 nodes.forEach(n => { const o = document.createElement("option"); o.value = n.id; o.textContent = "Nodo " + label(n.id); sel.appendChild(o); });
                 if (cmpSourceId == null || !nodes.some(n => n.id === cmpSourceId)) cmpSourceId = (sourceId != null ? sourceId : (nodes[0] && nodes[0].id));
                 sel.value = cmpSourceId;
+                const dsel = document.getElementById("cmp-dest"); dsel.innerHTML = "";
+                nodes.forEach(n => { const o = document.createElement("option"); o.value = n.id; o.textContent = "Nodo " + label(n.id); dsel.appendChild(o); });
+                if (cmpDestId == null || !nodes.some(n => n.id === cmpDestId)) cmpDestId = (destId != null ? destId : (nodes[nodes.length - 1] && nodes[nodes.length - 1].id));
+                dsel.value = cmpDestId;
             }
             function cmpRun() {
                 const verd = document.getElementById("cmp-verdict"), tEl = document.getElementById("cmp-table");
-                if (nodes.length < 1) { verd.className = "cmp-verdict warn"; verd.textContent = "Agregá nodos y aristas para comparar."; document.getElementById("cmp-cv-dj").innerHTML = ""; document.getElementById("cmp-cv-fw").innerHTML = ""; tEl.innerHTML = ""; return; }
+                if (nodes.length < 1) { verd.className = "cmp-verdict warn"; verd.textContent = "Agregá nodos y aristas para comparar."; document.getElementById("cmp-cv-dj").innerHTML = ""; document.getElementById("cmp-cv-fw").innerHTML = ""; tEl.innerHTML = ""; document.getElementById("cmp-complexity").innerHTML = ""; return; }
                 const order = nodes.map(n => n.id);
                 if (cmpSourceId == null || !nodes.some(n => n.id === cmpSourceId)) cmpSourceId = (sourceId != null ? sourceId : order[0]);
                 const s = order.indexOf(cmpSourceId);
@@ -2541,21 +3050,234 @@
                 const diffSet = new Set();
                 order.forEach((id, i) => { if (i !== s) { const a = dj.dist[i], b = fw.dist[i]; const eq = (a === Infinity && b === Infinity) || a === b; if (!eq) diffSet.add(i); } });
                 const hasNeg = edges.some(e => e.w < 0);
-                cmpRenderPane(document.getElementById("cmp-cv-dj"), dj, "#f76707", "arrow-path", diffSet, s);
-                cmpRenderPane(document.getElementById("cmp-cv-fw"), fw, "#2f9e44", "arrow-tree", diffSet, s);
+                const di = (cmpDestId == null) ? -1 : order.indexOf(cmpDestId);
+                cmpRenderPane(document.getElementById("cmp-cv-dj"), dj, "#f76707", "arrow-path", diffSet, s, di);
+                cmpRenderPane(document.getElementById("cmp-cv-fw"), fw, "#2f9e44", "arrow-tree", diffSet, s, di);
+                const pe = document.getElementById("cmp-pathinfo");
+                if (di >= 0 && di !== s) {
+                    const a = dj.dist[di], b = fw.dist[di];
+                    if (a === Infinity && b === Infinity) { pe.innerHTML = "Camino <b>Nodo " + (s + 1) + " → Nodo " + (di + 1) + "</b>: <span style='color:var(--danger);font-weight:700'>inalcanzable</span> con las aristas actuales."; }
+                    else { pe.innerHTML = "Camino mínimo <b>Nodo " + (s + 1) + " → Nodo " + (di + 1) + "</b> (resaltado en <b>grueso</b> en ambos grafos): <span style='color:var(--accent);font-weight:700'>Dijkstra = " + fmt(a) + "</span> &nbsp;·&nbsp; <span style='color:var(--ok);font-weight:700'>Floyd = " + fmt(b) + "</span>."; }
+                    pe.style.display = "block";
+                } else { pe.style.display = "none"; pe.innerHTML = ""; }
                 let html = "<thead><tr><th>Nodo</th><th>Dijkstra</th><th>Floyd-W.</th><th>Estado</th></tr></thead><tbody>";
                 order.forEach((id, i) => { const diff = diffSet.has(i); html += `<tr class="${diff ? "diff" : ""}"><td>Nodo ${i + 1}${i === s ? " ◆" : ""}</td><td>${fmt(dj.dist[i])}</td><td>${fmt(fw.dist[i])}</td><td class="${i === s ? "" : (diff ? "estado-diff" : "estado-ok")}">${i === s ? "—" : (diff ? "✗ difiere" : "✓ igual")}</td></tr>`; });
                 html += "</tbody>"; tEl.innerHTML = html;
+                cmpRenderComplexity(order.length, hasNeg);
                 if (fw.negCycle) { verd.className = "cmp-verdict warn"; verd.innerHTML = "⚠ <b>Ciclo de peso negativo:</b> las distancias mínimas no están bien definidas en este grafo."; }
                 else if (diffSet.size > 0) { verd.className = "cmp-verdict diff"; verd.innerHTML = `❌ <b>Difieren en ${diffSet.size} nodo(s).</b> El grafo tiene pesos negativos, así que <b>Dijkstra se equivoca</b> (cierra nodos antes de hallar una ruta negativa más barata). <b>Floyd-Warshall es el correcto.</b> → En este caso conviene Floyd-Warshall.`; }
-                else { verd.className = "cmp-verdict same"; verd.innerHTML = hasNeg ? "✔ <b>Ambos coinciden</b> en todos los nodos." : "✔ <b>Ambos coinciden</b> en todos los nodos. Con pesos ≥ 0 siempre dan igual → conviene <b>Dijkstra</b> por ser más rápido (O(n²) vs O(n³))."; }
+                else if (hasNeg) { verd.className = "cmp-verdict warn"; verd.innerHTML = "⚠ <b>Acá coinciden por suerte</b>, pero el grafo tiene <b>pesos negativos</b> y <b>Dijkstra NO admite negativos</b>: puede equivocarse en otros grafos (cierra un nodo antes de ver una ruta negativa más barata). → <b>Usá Floyd-Warshall</b>, que sí los maneja correctamente."; }
+                else { verd.className = "cmp-verdict same"; verd.innerHTML = "✔ <b>Ambos coinciden</b> en todos los nodos. Con pesos ≥ 0 siempre dan igual → conviene <b>Dijkstra</b> por ser más rápido (O(n²) vs O(n³))."; }
+                cmpRecommended = (fw.negCycle || diffSet.size > 0 || hasNeg) ? "floyd" : "dijkstra";
+                const ap = document.getElementById("cmp-apply");
+                ap.textContent = cmpRecommended === "floyd" ? "▶ Usar Floyd-Warshall" : "▶ Usar Dijkstra";
+                cmpDemoData = { D: fw.D, order, s };
+                if (document.getElementById("cmp-demo").style.display !== "none") cmpRenderDemo();
+                if (document.getElementById("cmp-math").style.display !== "none") cmpRenderMath();
+                if (document.getElementById("cmp-time").style.display !== "none") cmpRenderTime();
             }
-            function openCompare() { cmpSourceId = sourceId; cmpRefreshSource(); document.getElementById("cmp-overlay").classList.add("show"); cmpRun(); }
-            function closeCompare() { document.getElementById("cmp-overlay").classList.remove("show"); }
+            // ---- pasos matemáticos ----
+            function cmpSup(k) { const m = ["⁰", "¹", "²", "³", "⁴", "⁵", "⁶", "⁷", "⁸", "⁹"]; return k <= 9 ? m[k] : "^" + k; }
+            function cmpDijkstraSteps(order, s) {
+                const n = order.length, adj = order.map(() => []);
+                edges.forEach(e => { const fi = order.indexOf(e.from), ti = order.indexOf(e.to); if (fi < 0 || ti < 0) return; adj[fi].push({ to: ti, w: e.w }); if (!directed) adj[ti].push({ to: fi, w: e.w }); });
+                const dist = Array(n).fill(Infinity), vis = Array(n).fill(false); dist[s] = 0;
+                const steps = [{ marked: null, dist: dist.slice() }];
+                for (let it = 0; it < n; it++) {
+                    let u = -1, best = Infinity;
+                    for (let i = 0; i < n; i++) if (!vis[i] && dist[i] < best) { best = dist[i]; u = i; }
+                    if (u === -1) break; vis[u] = true;
+                    adj[u].forEach(({ to, w }) => { if (!vis[to] && dist[u] + w < dist[to]) dist[to] = dist[u] + w; });
+                    steps.push({ marked: u, dist: dist.slice() });
+                }
+                return steps;
+            }
+            function cmpFloydMats(order) {
+                const n = order.length, INF = Infinity;
+                const D = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => i === j ? 0 : INF));
+                edges.forEach(e => { const fi = order.indexOf(e.from), ti = order.indexOf(e.to); if (fi < 0 || ti < 0) return; if (e.w < D[fi][ti]) D[fi][ti] = e.w; if (!directed && e.w < D[ti][fi]) D[ti][fi] = e.w; });
+                const mats = [D.map(r => r.slice())];
+                for (let k = 0; k < n; k++) {
+                    for (let i = 0; i < n; i++) { if (D[i][k] === INF) continue; for (let j = 0; j < n; j++) { if (D[k][j] === INF) continue; if (D[i][k] + D[k][j] < D[i][j]) D[i][j] = D[i][k] + D[k][j]; } }
+                    mats.push(D.map(r => r.slice()));
+                }
+                return mats;
+            }
+            function cmpRenderMath() {
+                const box = document.getElementById("cmp-math");
+                if (!nodes.length) { box.innerHTML = ""; return; }
+                const order = nodes.map(n => n.id), n = order.length;
+                let s = order.indexOf(cmpSourceId); if (s < 0) s = 0;
+                const fmtv = v => v === Infinity ? "∞" : v;
+                // --- Dijkstra ---
+                const dsteps = cmpDijkstraSteps(order, s);
+                let dj = "<div class='math-col'><div class='math-h k-dj' style='color:var(--accent)'>Dijkstra · relajación (1 origen)</div>";
+                dj += "<div class='math-formula'>d[v] = mín( d[v], d[u] + w(u,v) )<br><span class='mf-note'>En cada paso se <b>marca</b> el nodo no visitado de menor d. Origen fijo: v" + (s + 1) + ".</span></div>";
+                dj += "<div class='math-scroll'><table class='math-tb'><thead><tr><th>Paso</th><th>Marca</th>";
+                for (let j = 0; j < n; j++) dj += "<th>v" + (j + 1) + "</th>";
+                dj += "</tr></thead><tbody>";
+                dsteps.forEach((st, idx) => {
+                    dj += "<tr><td>" + idx + "</td><td>" + (st.marked == null ? "—" : "v" + (st.marked + 1)) + "</td>";
+                    for (let j = 0; j < n; j++) dj += "<td class='" + (st.marked === j ? "mt-mark" : "") + "'>" + fmtv(st.dist[j]) + "</td>";
+                    dj += "</tr>";
+                });
+                dj += "</tbody></table></div></div>";
+                // --- Floyd ---
+                const mats = cmpFloydMats(order);
+                let fw = "<div class='math-col'><div class='math-h k-fw' style='color:var(--ok)'>Floyd-Warshall · prog. dinámica (todos los pares)</div>";
+                fw += "<div class='math-formula'>D<sup>k</sup>[i][j] = mín( D<sup>k-1</sup>[i][j], D<sup>k-1</sup>[i][k] + D<sup>k-1</sup>[k][j] )<br><span class='mf-note'>Se repite para k = 1..n, usando cada nodo como <b>intermedio</b>.</span></div>";
+                fw += "<div class='math-scroll'>";
+                mats.forEach((M, k) => {
+                    fw += "<div class='math-mt-title'>" + (k === 0 ? "D⁰ (sin intermedios)" : "D" + cmpSup(k) + " (intermedio v" + k + ")") + "</div>";
+                    fw += "<table class='math-tb mini'><thead><tr><th>i ╲ j</th>";
+                    for (let j = 0; j < n; j++) fw += "<th>v" + (j + 1) + "</th>";
+                    fw += "</tr></thead><tbody>";
+                    for (let i = 0; i < n; i++) { fw += "<tr><th>v" + (i + 1) + "</th>"; for (let j = 0; j < n; j++) fw += "<td>" + fmtv(M[i][j]) + "</td>"; fw += "</tr>"; }
+                    fw += "</tbody></table>";
+                });
+                fw += "</div></div>";
+                box.innerHTML = "<div class='math-grid'>" + dj + fw + "</div>";
+            }
+            function cmpRenderDemo() {
+                const box = document.getElementById("cmp-demo");
+                if (!cmpDemoData) { box.innerHTML = ""; return; }
+                const D = cmpDemoData.D, n = cmpDemoData.order.length, s = cmpDemoData.s;
+                let h = "<div class='demo-cap'>La <span class='k-dj'>fila naranja (Nodo " + (s + 1) + ")</span> es lo <b>único</b> que calcula <span class='k-dj'>Dijkstra</span>: distancias <b>desde un solo origen</b>. " +
+                    "<span class='k-fw'>Floyd-Warshall</span> calcula <b>toda la matriz</b>: el camino mínimo <b>de cada nodo a cada nodo</b>. " +
+                    "Para igualar a Floyd, habría que correr Dijkstra <b>" + n + " veces</b> (una por cada fila).</div><div class='demo-scroll'>";
+                h += "<table class='demo-mx'><thead><tr><th>Desde ╲ Hasta</th>";
+                for (let j = 0; j < n; j++) h += "<th>" + (j + 1) + "</th>";
+                h += "</tr></thead><tbody>";
+                for (let i = 0; i < n; i++) {
+                    const isOrigin = i === s;
+                    h += "<tr class='" + (isOrigin ? "demo-row-dj" : "") + "'><th>Nodo " + (i + 1) + (isOrigin ? " ◆" : "") + "</th>";
+                    for (let j = 0; j < n; j++) {
+                        const v = D[i][j];
+                        h += "<td class='" + (i === j ? "demo-diag" : "") + "'>" + (v === Infinity ? "∞" : v) + "</td>";
+                    }
+                    h += "</tr>";
+                }
+                h += "</tbody></table></div>";
+                box.innerHTML = h;
+            }
+            // ---- operaciones vs tiempo ----
+            function cmpFmtNum(x) { return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+            function cmpFmtTime(ops, speed) {
+                const sg = ops / speed;
+                if (sg < 1e-6) return (sg * 1e9).toFixed(0) + " ns";
+                if (sg < 1e-3) return (sg * 1e6).toFixed(1) + " µs";
+                if (sg < 1) return (sg * 1e3).toFixed(1) + " ms";
+                if (sg < 60) return sg.toFixed(2) + " s";
+                if (sg < 3600) return (sg / 60).toFixed(1) + " min";
+                return (sg / 3600).toFixed(1) + " h";
+            }
+            function cmpRenderTime() {
+                const box = document.getElementById("cmp-time");
+                const SPEED = 1e8; // ~100 millones de operaciones/segundo (referencia didáctica)
+                const userN = nodes.length || 7;
+                const sizes = Array.from(new Set([userN, 100, 1000, 5000])).sort((a, b) => a - b);
+                const barW = sec => Math.max(4, Math.min(100, (Math.log10(Math.max(sec, 1e-9)) + 7) / 10.2 * 100));
+                const word = sec => sec < 0.01 ? "⚡ instantáneo" : sec < 1 ? "👁️ un parpadeo" : sec < 10 ? "⏳ se nota la espera" : sec < 60 ? "🐢 lento" : "☕ muy lento (minutos)";
+                const rowHTML = (name, cls, ops) => {
+                    const sec = ops / SPEED;
+                    return "<div class='tb-row'><span class='tb-lbl " + cls + "'>" + name + "</span>" +
+                        "<span class='tb-bar'><i class='tb-fill " + (cls === "k-dj" ? "dj" : "fw") + "' style='width:" + barW(sec).toFixed(1) + "%'></i></span>" +
+                        "<span class='tb-word'>" + word(sec) + " <span class='tb-exact'>(" + cmpFmtTime(ops, SPEED) + ")</span></span></div>";
+                };
+                let h = "<div class='time-cap'><b>Barra más larga = más lento.</b> No necesitás entender las unidades: mirá el <b>largo de la barra</b> y la palabra.<br><span style='color:var(--muted)'><b>Ojo:</b> acá <b>n = cantidad de nodos</b> del grafo (ahora <b>" + userN + "</b>), <b>NO</b> el nodo de inicio. Cambiar el origen (Nodo 1, 3, 5…) <b>no cambia</b> el tiempo: Dijkstra recorre los mismos " + userN + " nodos salga de donde salga.</span></div>";
+                h += "<div class='time-rows'>";
+                sizes.forEach(nn => {
+                    const isUser = nn === userN;
+                    h += "<div class='time-blk" + (isUser ? " time-user" : "") + "'><div class='tb-n'>" + cmpFmtNum(nn) + " nodos" + (isUser ? " ◆ (tu grafo)" : "") + "</div>";
+                    h += rowHTML("Dijkstra", "k-dj", nn * nn);
+                    h += rowHTML("Floyd", "k-fw", nn * nn * nn);
+                    h += "</div>";
+                });
+                h += "</div>";
+                h += "<div class='time-punch'>👉 Con pocos nodos las dos barras son cortas (rápidas las dos). Mientras más grande el grafo, la barra <span class='k-fw'>verde (Floyd)</span> se estira mucho más que la <span class='k-dj'>naranja (Dijkstra)</span>: Floyd se vuelve lento mucho antes. <b>El resultado es el mismo, pero Floyd tarda más.</b></div>";
+                h += "<div class='time-legend'>De más rápido a más lento: <b>ns</b> (nanosegundo) ＜ <b>µs</b> (microsegundo) ＜ <b>ms</b> (milisegundo) ＜ <b>s</b> (segundo) ＜ <b>min</b> (minuto). Para tener una idea: 1 segundo = 1.000 ms = un millón de µs.</div>";
+                box.innerHTML = h;
+            }
+            function cmpRenderComplexity(n, hasNeg) {
+                const n2 = n * n, n3 = n * n * n;
+                const rec = hasNeg
+                    ? "<b>Floyd-Warshall</b> ⚠ Hay <b>pesos negativos</b>: Dijkstra es más rápido pero <b>no los admite</b> (puede dar mal resultado), así que acá <b>NO sirve</b>."
+                    : `<b>Dijkstra</b> ✓ Pesos ≥ 0 → mismo resultado y ~${n}× más liviano (${n2} vs ${n3} ops).`;
+                document.getElementById("cmp-complexity").innerHTML =
+                    "<table><thead><tr><th></th>" +
+                    "<th>Dijkstra</th><th>Floyd-Warshall</th></tr></thead><tbody>" +
+                    "<tr><th>Complejidad</th>" +
+                    "<td class='c-dj'>O(n²)</td><td class='c-fw'>O(n³)</td></tr>" +
+                    `<tr><th>Para tu grafo (n=${n} nodos)</th>` +
+                    `<td>~${n}² = <b>${n2}</b> ops</td><td>~${n}³ = <b>${n3}</b> ops</td></tr>` +
+                    "<tr><th>Pesos negativos</th>" +
+                    "<td class='c-win'>❌ no los admite</td><td class='c-win'>✅ sí los admite</td></tr>" +
+                    "<tr><th>¿Cuál usar?</th>" +
+                    `<td class='c-win' colspan='2'>${rec}</td></tr>` +
+                    "</tbody></table>";
+            }
+            function openCompare() { cmpSourceId = sourceId; cmpDestId = destId; cmpRefreshSource(); document.getElementById("cmp-overlay").classList.add("show"); cmpRun(); }
+            function closeCompare() { cmpStopAnim(); document.getElementById("cmp-anim-cap").style.display = "none"; document.getElementById("cmp-overlay").classList.remove("show"); }
             document.getElementById("cmp-btn").addEventListener("click", openCompare);
             document.getElementById("cmp-close").addEventListener("click", closeCompare);
-            document.getElementById("cmp-source").addEventListener("change", e => { cmpSourceId = Number(e.target.value); cmpRun(); });
-            document.getElementById("cmp-load-ej").addEventListener("click", () => { pushUndo(); loadGraph(EXAMPLES.comparacion); cmpSourceId = sourceId; cmpRefreshSource(); cmpRun(); });
+            document.getElementById("cmp-apply").addEventListener("click", () => {
+                closeCompare();
+                methodSel.value = cmpRecommended;
+                methodSel.dispatchEvent(new Event("change"));
+            });
+            document.getElementById("cmp-source").addEventListener("change", e => { cmpStopAnim(); cmpSourceId = Number(e.target.value); cmpRun(); });
+            document.getElementById("cmp-dest").addEventListener("change", e => { cmpStopAnim(); cmpDestId = Number(e.target.value); cmpRun(); });
+            document.getElementById("cmp-load-ej").addEventListener("click", () => { cmpStopAnim(); pushUndo(); loadGraph(EXAMPLES.comparacion); cmpSourceId = sourceId; cmpDestId = destId; cmpRefreshSource(); cmpRun(); });
+            document.getElementById("cmp-demo-btn").addEventListener("click", () => {
+                const box = document.getElementById("cmp-demo"), btn = document.getElementById("cmp-demo-btn");
+                const show = box.style.display === "none";
+                box.style.display = show ? "block" : "none";
+                btn.textContent = show ? "🙈 Ocultar matriz" : "📊 Ver matriz (todos los pares)";
+                if (show) cmpRenderDemo();
+            });
+            document.getElementById("cmp-math-btn").addEventListener("click", () => {
+                const box = document.getElementById("cmp-math"), btn = document.getElementById("cmp-math-btn");
+                const show = box.style.display === "none";
+                box.style.display = show ? "block" : "none";
+                btn.textContent = show ? "🙈 Ocultar proceso" : "🧮 Proceso matemático (paso a paso)";
+                if (show) cmpRenderMath();
+            });
+            document.getElementById("cmp-time-btn").addEventListener("click", () => {
+                const box = document.getElementById("cmp-time"), btn = document.getElementById("cmp-time-btn");
+                const show = box.style.display === "none";
+                box.style.display = show ? "block" : "none";
+                btn.textContent = show ? "🙈 Ocultar tiempos" : "⏱ Operaciones vs tiempo";
+                if (show) cmpRenderTime();
+            });
+            function cmpStopAnim() {
+                if (cmpAnimTimer) { clearTimeout(cmpAnimTimer); cmpAnimTimer = null; }
+                document.getElementById("cmp-anim-btn").textContent = "🎬 Animar: Floyd recorre cada origen";
+            }
+            function cmpStartAnim() {
+                if (!nodes.length) return;
+                const order = nodes.map(n => n.id), n = order.length;
+                const fwSvg = document.getElementById("cmp-cv-fw"), cap = document.getElementById("cmp-anim-cap");
+                cap.style.display = "block";
+                document.getElementById("cmp-anim-btn").textContent = "⏹ Detener animación";
+                let k = 0;
+                function step() {
+                    cmpRenderPane(fwSvg, cmpFloyd(order, k), "#2f9e44", "arrow-tree", new Set(), k, -1);
+                    cap.innerHTML = "🎬 <b>Floyd · una sola ejecución:</b> árbol desde el <span class='k-fw'>Nodo " + (k + 1) + "</span> hacia <b>todos</b> los demás &nbsp;·&nbsp; origen <b>" + (k + 1) + " de " + n + "</b>. " +
+                        "<span style='color:var(--muted)'>(<span class='k-dj'>Dijkstra</span> solo calcularía este primero y se detendría.)</span>";
+                    k++;
+                    if (k < n) { cmpAnimTimer = setTimeout(step, 1100); }
+                    else {
+                        cap.innerHTML = "✓ <b>Floyd-Warshall</b> obtuvo los <b>" + n + " árboles</b> (todos los orígenes) en <b>una sola ejecución</b> → «todos a todos». " +
+                            "<span class='k-dj'>Dijkstra</span> da <b>1</b>: para los otros <b>" + (n - 1) + "</b> habría que ejecutarlo de nuevo → «de uno a uno».";
+                        cmpAnimTimer = setTimeout(() => { cmpAnimTimer = null; document.getElementById("cmp-anim-btn").textContent = "🎬 Reanimar"; cmpRun(); }, 600);
+                    }
+                }
+                step();
+            }
+            document.getElementById("cmp-anim-btn").addEventListener("click", () => {
+                if (cmpAnimTimer) { cmpStopAnim(); document.getElementById("cmp-anim-cap").style.display = "none"; cmpRun(); }
+                else cmpStartAnim();
+            });
             document.getElementById("cmp-overlay").addEventListener("click", e => { if (e.target.id === "cmp-overlay") closeCompare(); });
 
             // ---------- botones ----------
